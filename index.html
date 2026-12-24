@@ -9,13 +9,72 @@
     <script src="script.js" defer></script>
   </head>
   <body>
-    <main class="game-shell" aria-label="G0457: Encryption Vault">
-      <canvas id="game-canvas" aria-label="A digital vault scene">
+    <main class="game-shell">
+      <canvas id="game-canvas" aria-hidden="true">
         Your browser does not support HTML5 Canvas.
       </canvas>
-      <div class="screen-reader-only" id="scene-description">
-        A secure digital vault, suspended in a dark encrypted network.
-      </div>
+      <div class="scene-vignette" aria-hidden="true"></div>
+
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">G</span>
+          <span class="brand-copy">
+            <strong>G0457</strong>
+            <span>SECURE SYSTEMS</span>
+          </span>
+        </div>
+        <div class="system-status">
+          <span class="status-light" aria-hidden="true"></span>
+          VAULT SYSTEMS ONLINE
+        </div>
+      </header>
+
+      <section class="welcome-screen" id="welcome-screen" aria-labelledby="game-title">
+        <p class="eyebrow"><span aria-hidden="true"></span> SECURE ARCHIVE <span class="eyebrow-divider">/</span> NODE 0457</p>
+        <h1 id="game-title">G0457:<br><span>Encryption Vault</span></h1>
+        <p class="tagline">Crack the Code.<br>Unlock the Vault.</p>
+        <p class="intro-copy">A sealed archive. An unbroken cipher.<br>Think sharp, trust no pattern, and find your way in.</p>
+        <div class="welcome-actions">
+          <button class="button button-primary" id="start-button" type="button">
+            <span>Start Game</span>
+            <span class="button-arrow" aria-hidden="true">↗</span>
+          </button>
+          <button class="button button-secondary" id="instructions-button" type="button">
+            <span class="button-icon" aria-hidden="true">i</span>
+            Instructions
+          </button>
+        </div>
+        <p class="microcopy"><span aria-hidden="true">◈</span> YOUR NEXT MOVE CHANGES EVERYTHING</p>
+      </section>
+
+      <section class="game-ready" id="game-ready" aria-labelledby="ready-title" hidden>
+        <p class="eyebrow"><span aria-hidden="true"></span> CONNECTION ESTABLISHED</p>
+        <h2 id="ready-title">The vault is waiting.</h2>
+        <p class="intro-copy">Your encryption challenge is not online yet.<br>Return to the welcome screen for now.</p>
+        <button class="button button-secondary" id="return-button" type="button">Return to welcome screen</button>
+      </section>
+
+      <footer class="footer-bar">
+        <span>ENCRYPTION VAULT <span class="footer-divider">/</span> BUILD 0457.01</span>
+        <span class="footer-secure"><span aria-hidden="true">◈</span> END-TO-END SECURE</span>
+      </footer>
+
+      <dialog class="instructions-dialog" id="instructions-dialog" aria-labelledby="instructions-title">
+        <div class="dialog-topline">
+          <p class="eyebrow"><span aria-hidden="true"></span> FIELD NOTES <span class="eyebrow-divider">/</span> 0457</p>
+          <button class="close-button" id="close-instructions" type="button" aria-label="Close instructions">×</button>
+        </div>
+        <h2 id="instructions-title">Your mission,<br><span>if you choose to accept it.</span></h2>
+        <p class="dialog-copy">Crack the code. Unlock the vault. Keep your eyes open for patterns when the challenge comes online.</p>
+        <div class="mission-note">
+          <span class="mission-icon" aria-hidden="true">⌁</span>
+          <p><strong>Current status</strong><br>The vault interface is ready. The interactive challenge is still under lock.</p>
+        </div>
+        <button class="button button-primary dialog-done" id="instructions-done" type="button">
+          <span>Got it</span>
+          <span class="button-arrow" aria-hidden="true">↗</span>
+        </button>
+      </dialog>
     </main>
   </body>
 </html>

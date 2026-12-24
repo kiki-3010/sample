@@ -72,7 +72,7 @@
   }
 
   function drawVault(time) {
-    const centerX = 720;
+    const centerX = width / height > 1 ? 980 : 720;
     const centerY = 430;
     const pulse = 0.5 + Math.sin(time * 0.0012) * 0.5;
 
@@ -164,45 +164,6 @@
     context.restore();
   }
 
-  function drawText() {
-    context.textAlign = "center";
-    context.textBaseline = "middle";
-
-    context.fillStyle = accent;
-    context.font = "600 12px 'Segoe UI', sans-serif";
-    context.letterSpacing = "4px";
-    context.fillText("G0457  /  SECURE SYSTEMS", 720, 104);
-
-    context.fillStyle = "#e9f4f0";
-    context.font = "500 46px 'Segoe UI', sans-serif";
-    context.letterSpacing = "2px";
-    context.fillText("ENCRYPTION VAULT", 720, 164);
-
-    context.fillStyle = "rgba(215, 233, 226, 0.56)";
-    context.font = "14px 'Segoe UI', sans-serif";
-    context.letterSpacing = "1px";
-    context.fillText("A QUIET PLACE BETWEEN THE KEYS", 720, 201);
-
-    context.fillStyle = "rgba(215, 233, 226, 0.48)";
-    context.font = "11px 'Segoe UI', sans-serif";
-    context.letterSpacing = "2px";
-    context.fillText("ENCRYPTED STORAGE  ·  NODE 0457", 720, 805);
-
-    context.textAlign = "left";
-    context.fillStyle = "rgba(215, 233, 226, 0.4)";
-    context.font = "10px 'Segoe UI', sans-serif";
-    context.letterSpacing = "1.5px";
-    context.fillText("VAULT STATUS", 92, 82);
-    context.fillStyle = accent;
-    context.fillText("SEALED", 92, 102);
-
-    context.textAlign = "right";
-    context.fillStyle = "rgba(215, 233, 226, 0.4)";
-    context.fillText("NETWORK", 1348, 82);
-    context.fillStyle = accent;
-    context.fillText("ISOLATED", 1348, 102);
-  }
-
   function drawFrame(time) {
     context.clearRect(0, 0, width, height);
     context.save();
@@ -210,10 +171,46 @@
     context.scale(scale, scale);
     drawBackground(time);
     drawVault(time);
-    drawText();
     context.restore();
     animationFrame = window.requestAnimationFrame(drawFrame);
   }
+
+  const welcomeScreen = document.getElementById("welcome-screen");
+  const gameReadyScreen = document.getElementById("game-ready");
+  const instructionsDialog = document.getElementById("instructions-dialog");
+
+  document.getElementById("start-button").addEventListener("click", () => {
+    welcomeScreen.hidden = true;
+    gameReadyScreen.hidden = false;
+    document.getElementById("return-button").focus();
+  });
+
+  document.getElementById("return-button").addEventListener("click", () => {
+    gameReadyScreen.hidden = true;
+    welcomeScreen.hidden = false;
+    document.getElementById("start-button").focus();
+  });
+
+  document.getElementById("instructions-button").addEventListener("click", () => {
+    instructionsDialog.showModal();
+  });
+
+  document.getElementById("close-instructions").addEventListener("click", () => {
+    instructionsDialog.close();
+    document.getElementById("instructions-button").focus();
+  });
+
+  document.getElementById("instructions-done").addEventListener("click", () => {
+    instructionsDialog.close();
+    document.getElementById("instructions-button").focus();
+  });
+
+  instructionsDialog.addEventListener("click", (event) => {
+    if (event.target === instructionsDialog) {
+      instructionsDialog.close();
+      document.getElementById("instructions-button").focus();
+    }
+  });
 
   window.addEventListener("resize", resizeCanvas);
   resizeCanvas();
