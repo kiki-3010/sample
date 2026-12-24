@@ -267,6 +267,14 @@
     }
 
     const submittedAnswer = answerInput.value.trim().replace(/\s+/g, " ").toUpperCase();
+    if (!submittedAnswer) {
+      answerInput.setAttribute("aria-invalid", "true");
+      answerFeedback.dataset.state = "error";
+      answerFeedback.textContent = "Enter an answer before submitting.";
+      answerInput.focus();
+      return;
+    }
+
     const correctAnswer = puzzles[currentPuzzle].answer.toUpperCase();
     if (submittedAnswer !== correctAnswer) {
       answerInput.setAttribute("aria-invalid", "true");
