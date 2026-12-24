@@ -216,9 +216,9 @@
   const levelTwoGameScreen = document.getElementById("level-two-game-screen");
   const levelTwoCompleteScreen = document.getElementById("level-two-complete-screen");
   const levelTwoPuzzles = [
-    { encrypted: "LXFOPV EF RNHR", key: "LEMON", answer: "ATTACK AT DAWN", switches: { relay: true, signal: true } },
-    { encrypted: "RIJVS UYVJN", key: "KEY", answer: "HELLO WORLD", switches: { relay: true, signal: false } },
-    { encrypted: "XOXPV", key: "CODE", answer: "VAULT", switches: { relay: false, signal: false } },
+    { encrypted: "LXFOPV EF RNHR", key: "LEMON", answer: "ATTACK AT DAWN", switches: { power: true, security: false, network: true } },
+    { encrypted: "RIJVS UYVJN", key: "KEY", answer: "HELLO WORLD", switches: { power: true, security: true, network: true } },
+    { encrypted: "XOXPV", key: "CODE", answer: "VAULT", switches: { power: false, security: false, network: false } },
   ];
   const levelTwoPuzzleIndex = document.getElementById("level-two-puzzle-index");
   const levelTwoCipher = document.getElementById("level-two-cipher");
@@ -232,8 +232,9 @@
   const levelTwoTimerDisplay = document.getElementById("level-two-timer-display");
   const levelTwoProgressSegments = document.querySelectorAll(".level-two-progress .progress-segment");
   const levelTwoProgressCount = document.getElementById("level-two-progress-count");
-  const relaySwitch = document.getElementById("relay-switch");
-  const signalSwitch = document.getElementById("signal-switch");
+  const powerSwitch = document.getElementById("power-switch");
+  const securitySwitch = document.getElementById("security-switch");
+  const networkSwitch = document.getElementById("network-switch");
   const resourceCount = document.getElementById("resource-count");
   const resourcePips = document.querySelectorAll(".resource-pips span");
   const resourceFeedback = document.getElementById("resource-feedback");
@@ -248,9 +249,11 @@
   let timerInterval = null;
   let gameEnded = false;
   let activeLevel = 1;
-  let levelTwoCharges = 5;
-  let relayOn = false;
-  let signalOn = false;
+  const maxLevelTwoCharges = 7;
+  let levelTwoCharges = maxLevelTwoCharges;
+  let powerOn = false;
+  let securityOn = false;
+  let networkOn = false;
 
   function showPuzzle() {
     const puzzle = puzzles[currentPuzzle];
@@ -366,7 +369,7 @@
     levelTwoCipher.textContent = puzzle.encrypted;
     levelTwoKey.textContent = puzzle.key;
     levelTwoCipherHint.textContent = "Repeat the key across the letters (skip spaces) and subtract each key shift.";
-    switchTarget.textContent = `Relay ${puzzle.switches.relay ? "ON" : "OFF"} · Signal ${puzzle.switches.signal ? "ON" : "OFF"}`;
+    switchTarget.textContent = `Power ${puzzle.switches.power ? "ON" : "OFF"} · Security ${puzzle.switches.security ? "ON" : "OFF"} · Network ${puzzle.switches.network ? "ON" : "OFF"}`;
     levelTwoAnswerInput.value = "";
     levelTwoAnswerInput.disabled = false;
     levelTwoAnswerInput.removeAttribute("aria-invalid");
@@ -387,14 +390,15 @@
     });
     document.querySelector(".resource-pips").setAttribute(
       "aria-label",
-      `${levelTwoCharges} of 5 power cells remaining`,
+      `${levelTwoCharges} of ${maxLevelTwoCharges} power cells remaining`,
     );
-    relaySwitch.disabled = levelTwoCharges === 0;
-    signalSwitch.disabled = levelTwoCharges === 0;
+    powerSwitch.disabled = levelTwoCharges === 0;
+    securitySwitch.disabled = levelTwoCharges === 0;
+    networkSwitch.disabled = levelTwoCharges === 0;
     if (levelTwoCharges === 0) {
       resourceFeedback.textContent = "No power cells remain. Restart Level 2 to reset the switches.";
     } else {
-      resourceFeedback.textContent = `${levelTwoCharges} power ${levelTwoCharges === 1 ? "cell" : "cells"} remaining. Each switch flip costs one.`;
+      resourceFeedback.textContent = `${levelTwoCharges} of ${maxLevelTwoCharges} power cells remain. Each switch flip costs one.`;
     }
   }
 
@@ -409,16 +413,27 @@
     }
 
     levelTwoCharges -= 1;
-    if (name === "relay") {
-      relayOn = !relayOn;
-      setSwitchState(relaySwitch, relayOn);
+    let label;
+    let enabled;
+    if (name === "power") {
+      powerOn = !powerOn;
+      enabled = powerOn;
+      label = "Power Switch";
+      setSwitchState(powerSwitch, powerOn);
+    } else if (name === "security") {
+      securityOn = !securityOn;
+      enabled = securityOn;
+      label = "Security Switch";
+      setSwitchState(securitySwitch, securityOn);
     } else {
-      signalOn = !signalOn;
-      setSwitchState(signalSwitch, signalOn);
+      networkOn = !networkOn;
+      enabled = networkOn;
+      label = "Network Switch";
+      setSwitchState(networkSwitch, networkOn);
     }
     updateLevelTwoResources();
     levelTwoAnswerFeedback.dataset.state = "info";
-    levelTwoAnswerFeedback.textContent = `${name === "relay" ? "Power relay" : "Signal stabilizer"} switched ${name === "relay" ? (relayOn ? "ON" : "OFF") : (signalOn ? "ON" : "OFF")}.`;
+    levelTwoAnswerFeedback.textContent = `${label} is ${enabled ? "ON" : "OFF"}.`;
   }
 
   function finishLevelTwo() {
@@ -448,11 +463,13 @@
     activeLevel = 2;
     gameEnded = false;
     currentLevelTwoPuzzle = 0;
-    levelTwoCharges = 5;
-    relayOn = false;
-    signalOn = false;
-    setSwitchState(relaySwitch, relayOn);
-    setSwitchState(signalSwitch, signalOn);
+    levelTwoCharges = maxLevelTwoCharges;
+    powerOn = false;
+    securityOn = false;
+    networkOn = false;
+    setSwitchState(powerSwitch, powerOn);
+    setSwitchState(securitySwitch, securityOn);
+    setSwitchState(networkSwitch, networkOn);
     gameShell.dataset.environment = "level-two";
     gameInterface.hidden = true;
     gameOverScreen.hidden = true;
@@ -490,13 +507,13 @@
       return;
     }
 
-    if (relayOn !== puzzle.switches.relay || signalOn !== puzzle.switches.signal) {
+    if (powerOn !== puzzle.switches.power || securityOn !== puzzle.switches.security || networkOn !== puzzle.switches.network) {
       levelTwoAnswerInput.removeAttribute("aria-invalid");
       levelTwoAnswerFeedback.dataset.state = "error";
       if (levelTwoCharges === 0) {
         levelTwoAnswerFeedback.textContent = "Correct message, but the switches do not match. No power cells remain; restart Level 2.";
       } else {
-        levelTwoAnswerFeedback.textContent = `Correct message. Set Power relay ${puzzle.switches.relay ? "ON" : "OFF"} and Signal stabilizer ${puzzle.switches.signal ? "ON" : "OFF"} to route it.`;
+        levelTwoAnswerFeedback.textContent = `Correct message. Set Power ${puzzle.switches.power ? "ON" : "OFF"}, Security ${puzzle.switches.security ? "ON" : "OFF"}, and Network ${puzzle.switches.network ? "ON" : "OFF"} to route it.`;
       }
       return;
     }
@@ -666,12 +683,16 @@
     answerInput.focus();
   });
 
-  relaySwitch.addEventListener("click", () => {
-    toggleLevelTwoSwitch("relay");
+  powerSwitch.addEventListener("click", () => {
+    toggleLevelTwoSwitch("power");
   });
 
-  signalSwitch.addEventListener("click", () => {
-    toggleLevelTwoSwitch("signal");
+  securitySwitch.addEventListener("click", () => {
+    toggleLevelTwoSwitch("security");
+  });
+
+  networkSwitch.addEventListener("click", () => {
+    toggleLevelTwoSwitch("network");
   });
 
   levelTwoAnswerForm.addEventListener("submit", submitLevelTwoAnswer);
