@@ -177,7 +177,7 @@
 
   const welcomeScreen = document.getElementById("welcome-screen");
   const gameReadyScreen = document.getElementById("game-ready");
-  const instructionsDialog = document.getElementById("instructions-dialog");
+  const instructionsScreen = document.getElementById("instructions-screen");
 
   document.getElementById("start-button").addEventListener("click", () => {
     welcomeScreen.hidden = true;
@@ -192,24 +192,15 @@
   });
 
   document.getElementById("instructions-button").addEventListener("click", () => {
-    instructionsDialog.showModal();
+    welcomeScreen.hidden = true;
+    instructionsScreen.hidden = false;
+    document.getElementById("back-button").focus();
   });
 
-  document.getElementById("close-instructions").addEventListener("click", () => {
-    instructionsDialog.close();
+  document.getElementById("back-button").addEventListener("click", () => {
+    instructionsScreen.hidden = true;
+    welcomeScreen.hidden = false;
     document.getElementById("instructions-button").focus();
-  });
-
-  document.getElementById("instructions-done").addEventListener("click", () => {
-    instructionsDialog.close();
-    document.getElementById("instructions-button").focus();
-  });
-
-  instructionsDialog.addEventListener("click", (event) => {
-    if (event.target === instructionsDialog) {
-      instructionsDialog.close();
-      document.getElementById("instructions-button").focus();
-    }
   });
 
   window.addEventListener("resize", resizeCanvas);

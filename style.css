@@ -320,96 +320,100 @@ p {
   margin-top: 2px;
 }
 
-.instructions-dialog {
-  width: min(510px, calc(100% - 32px));
-  padding: clamp(24px, 5vw, 42px);
-  border: 1px solid rgba(120, 243, 205, 0.24);
-  border-radius: 18px;
-  background:
-    radial-gradient(ellipse at 100% 0%, rgba(73, 193, 157, 0.13), transparent 48%),
-    #101d22;
-  color: var(--ink);
-  box-shadow: 0 28px 100px rgba(0, 0, 0, 0.62), 0 0 55px rgba(57, 199, 157, 0.08);
+.instructions-screen {
+  position: absolute;
+  top: 50%;
+  left: clamp(30px, 12.2vw, 176px);
+  width: min(680px, calc(100% - 60px));
+  max-height: calc(100% - 150px);
+  overflow-y: auto;
+  transform: translateY(-50%);
+  scrollbar-color: rgba(120, 243, 205, 0.35) transparent;
 }
 
-.instructions-dialog::backdrop {
-  background: rgba(2, 8, 11, 0.72);
-  backdrop-filter: blur(8px);
+.instructions-screen h2 {
+  margin-bottom: 8px;
+  font-size: clamp(38px, 4.7vw, 62px);
+  font-weight: 540;
+  letter-spacing: -0.06em;
+  line-height: 1;
 }
 
-.dialog-topline {
+.instructions-screen h2 span {
+  color: var(--mint);
+}
+
+.instructions-intro {
+  margin-bottom: 21px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.rules-list {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+}
+
+.rules-list li {
   display: flex;
+  min-height: 58px;
   align-items: center;
-  justify-content: space-between;
-  margin-bottom: 32px;
+  gap: 16px;
+  padding: 10px 15px;
+  border: 1px solid rgba(186, 223, 208, 0.1);
+  border-radius: 10px;
+  background: linear-gradient(100deg, rgba(17, 36, 39, 0.82), rgba(13, 27, 31, 0.62));
+  transition: border-color 180ms ease, transform 180ms ease, background 180ms ease;
 }
 
-.dialog-topline .eyebrow {
-  margin: 0;
+.rules-list li:hover {
+  transform: translateX(4px);
+  border-color: rgba(120, 243, 205, 0.32);
+  background: linear-gradient(100deg, rgba(23, 49, 48, 0.88), rgba(13, 27, 31, 0.72));
 }
 
-.close-button {
+.rule-number {
   display: grid;
   width: 34px;
   height: 34px;
+  flex: 0 0 34px;
   place-items: center;
-  border: 1px solid rgba(201, 230, 219, 0.18);
-  border-radius: 9px;
-  background: rgba(255, 255, 255, 0.03);
-  color: #dcebe5;
-  font-size: 23px;
-  cursor: pointer;
-}
-
-.close-button:hover {
-  border-color: rgba(120, 243, 205, 0.6);
+  border: 1px solid rgba(120, 243, 205, 0.19);
+  border-radius: 8px;
   color: var(--mint);
+  font-family: "Consolas", "SFMono-Regular", monospace;
+  font-size: 10px;
+  letter-spacing: 0.06em;
 }
 
-.instructions-dialog h2 {
-  margin-bottom: 17px;
-  font-size: clamp(32px, 6vw, 43px);
+.rule-copy {
+  display: grid;
+  gap: 4px;
 }
 
-.instructions-dialog h2 span {
-  color: #9ccfbd;
-}
-
-.dialog-copy,
-.mission-note p {
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.75;
-}
-
-.mission-note {
-  display: flex;
-  gap: 15px;
-  align-items: flex-start;
-  margin: 24px 0;
-  padding: 17px;
-  border: 1px solid rgba(120, 243, 205, 0.13);
-  border-radius: 11px;
-  background: rgba(120, 243, 205, 0.045);
-}
-
-.mission-icon {
-  color: var(--mint);
-  font-size: 23px;
-}
-
-.mission-note p {
-  margin: 0;
+.rule-copy strong {
+  color: #e3f0e9;
   font-size: 12px;
-}
-
-.mission-note strong {
-  color: #deeee7;
   font-weight: 600;
 }
 
-.dialog-done {
-  width: 100%;
+.rule-copy > span {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.back-button {
+  min-height: 46px;
+  padding: 0 17px;
+}
+
+.back-button > span {
+  color: var(--mint);
+  font-size: 18px;
 }
 
 [hidden] {
@@ -429,14 +433,27 @@ p {
   }
 
   .welcome-screen,
-  .game-ready {
+  .game-ready,
+  .instructions-screen {
     left: 30px;
     width: calc(100% - 60px);
+  }
+
+  .welcome-screen,
+  .game-ready {
     transform: translateY(-43%);
+  }
+
+  .instructions-screen {
+    max-height: calc(100% - 128px);
   }
 
   .welcome-screen h1 {
     font-size: clamp(41px, 10vw, 62px);
+  }
+
+  .instructions-screen h2 {
+    font-size: clamp(38px, 9vw, 54px);
   }
 
   .footer-bar {
@@ -453,7 +470,8 @@ p {
   }
 
   .welcome-screen,
-  .game-ready {
+  .game-ready,
+  .instructions-screen {
     left: 24px;
     width: calc(100% - 48px);
   }
@@ -488,6 +506,11 @@ p {
   .welcome-screen,
   .game-ready {
     transform: translateY(-43%) scale(0.86);
+    transform-origin: left center;
+  }
+
+  .instructions-screen {
+    transform: translateY(-50%) scale(0.88);
     transform-origin: left center;
   }
 }

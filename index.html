@@ -54,27 +54,42 @@
         <button class="button button-secondary" id="return-button" type="button">Return to welcome screen</button>
       </section>
 
+      <section class="instructions-screen" id="instructions-screen" aria-labelledby="instructions-title" hidden>
+        <p class="eyebrow"><span aria-hidden="true"></span> FIELD NOTES <span class="eyebrow-divider">/</span> 0457</p>
+        <h2 id="instructions-title">How to play<span>.</span></h2>
+        <p class="instructions-intro">Five rules. One encrypted vault.</p>
+        <ol class="rules-list">
+          <li>
+            <span class="rule-number">01</span>
+            <span class="rule-copy"><strong>Solve the cipher</strong><span>Work through simple encryption puzzles.</span></span>
+          </li>
+          <li>
+            <span class="rule-number">02</span>
+            <span class="rule-copy"><strong>Decrypt to unlock</strong><span>Enter the correct decrypted answer to unlock files.</span></span>
+          </li>
+          <li>
+            <span class="rule-number">03</span>
+            <span class="rule-copy"><strong>Reach the vault</strong><span>Complete every puzzle to access the vault.</span></span>
+          </li>
+          <li>
+            <span class="rule-number">04</span>
+            <span class="rule-copy"><strong>Watch the clock</strong><span>Complete each level before the timer runs out.</span></span>
+          </li>
+          <li>
+            <span class="rule-number">05</span>
+            <span class="rule-copy"><strong>Use resources wisely</strong><span>In Level 2, avoid wasting your limited resources.</span></span>
+          </li>
+        </ol>
+        <button class="button button-secondary back-button" id="back-button" type="button">
+          <span aria-hidden="true">←</span>
+          Back to welcome screen
+        </button>
+      </section>
+
       <footer class="footer-bar">
         <span>ENCRYPTION VAULT <span class="footer-divider">/</span> BUILD 0457.01</span>
         <span class="footer-secure"><span aria-hidden="true">◈</span> END-TO-END SECURE</span>
       </footer>
-
-      <dialog class="instructions-dialog" id="instructions-dialog" aria-labelledby="instructions-title">
-        <div class="dialog-topline">
-          <p class="eyebrow"><span aria-hidden="true"></span> FIELD NOTES <span class="eyebrow-divider">/</span> 0457</p>
-          <button class="close-button" id="close-instructions" type="button" aria-label="Close instructions">×</button>
-        </div>
-        <h2 id="instructions-title">Your mission,<br><span>if you choose to accept it.</span></h2>
-        <p class="dialog-copy">Crack the code. Unlock the vault. Keep your eyes open for patterns when the challenge comes online.</p>
-        <div class="mission-note">
-          <span class="mission-icon" aria-hidden="true">⌁</span>
-          <p><strong>Current status</strong><br>The vault interface is ready. The interactive challenge is still under lock.</p>
-        </div>
-        <button class="button button-primary dialog-done" id="instructions-done" type="button">
-          <span>Got it</span>
-          <span class="button-arrow" aria-hidden="true">↗</span>
-        </button>
-      </dialog>
     </main>
   </body>
 </html>
