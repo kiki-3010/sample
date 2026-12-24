@@ -123,6 +123,23 @@
                 </div>
               </div>
             </div>
+            <div class="virtual-files" aria-label="Vault files">
+              <div class="file-row" id="file-row-1" data-state="locked">
+                <span class="file-mark" aria-hidden="true">◈</span>
+                <span class="file-details"><strong>ACCESS_LOG.TXT</strong><span>ENCRYPTED ARCHIVE</span></span>
+                <span class="file-state" id="file-state-1">LOCKED</span>
+              </div>
+              <div class="file-row" id="file-row-2" data-state="locked">
+                <span class="file-mark" aria-hidden="true">◈</span>
+                <span class="file-details"><strong>CIPHER_KEY.DAT</strong><span>ENCRYPTED ARCHIVE</span></span>
+                <span class="file-state" id="file-state-2">LOCKED</span>
+              </div>
+              <div class="file-row" id="file-row-3" data-state="locked">
+                <span class="file-mark" aria-hidden="true">◈</span>
+                <span class="file-details"><strong>VAULT_CORE.SYS</strong><span>ENCRYPTED ARCHIVE</span></span>
+                <span class="file-state" id="file-state-3">LOCKED</span>
+              </div>
+            </div>
             <div class="vault-panel-footer">
               <span>ACCESS PROTOCOL</span>
               <strong id="file-status">0 / 3 FILES UNLOCKED</strong>
@@ -135,6 +152,11 @@
           </aside>
         </div>
       </section>
+
+      <div class="unlock-toast" id="unlock-toast" role="status" aria-live="polite" hidden>
+        <span class="toast-check" aria-hidden="true">✓</span>
+        <span class="toast-copy"><strong>FILE UNLOCKED</strong><span id="unlock-toast-file"></span></span>
+      </div>
 
       <section class="instructions-screen" id="instructions-screen" aria-labelledby="instructions-title" hidden>
         <p class="eyebrow"><span aria-hidden="true"></span> FIELD NOTES <span class="eyebrow-divider">/</span> 0457</p>

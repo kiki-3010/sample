@@ -179,9 +179,9 @@
   const instructionsScreen = document.getElementById("instructions-screen");
   const gameInterface = document.getElementById("game-interface");
   const puzzles = [
-    { encrypted: "IFMMP", shift: 1, answer: "HELLO" },
-    { encrypted: "FDW", shift: 3, answer: "CAT" },
-    { encrypted: "WKH YDXOW", shift: 3, answer: "THE VAULT" },
+    { encrypted: "IFMMP", shift: 1, answer: "HELLO", file: "ACCESS_LOG.TXT" },
+    { encrypted: "FDW", shift: 3, answer: "CAT", file: "CIPHER_KEY.DAT" },
+    { encrypted: "WKH YDXOW", shift: 3, answer: "THE VAULT", file: "VAULT_CORE.SYS" },
   ];
   const answerForm = document.getElementById("answer-form");
   const answerInput = document.getElementById("answer-input");
@@ -202,8 +202,11 @@
   const panelDescription = document.querySelector(".panel-description");
   const panelKicker = document.querySelector(".panel-kicker");
   const submitButton = answerForm.querySelector('button[type="submit"]');
+  const unlockToast = document.getElementById("unlock-toast");
+  const unlockToastFile = document.getElementById("unlock-toast-file");
   let currentPuzzle = 0;
   let score = 0;
+  let toastTimeout = 0;
 
   function showPuzzle() {
     const puzzle = puzzles[currentPuzzle];
@@ -229,6 +232,23 @@
     });
     vaultProgress.setAttribute("aria-label", `Vault access: ${unlockedCount} of ${puzzles.length} files unlocked`);
     fileStatus.textContent = `${unlockedCount} / ${puzzles.length} FILES UNLOCKED`;
+  }
+
+  function unlockFile(fileIndex) {
+    const fileRow = document.getElementById(`file-row-${fileIndex + 1}`);
+    fileRow.dataset.state = "unlocked";
+    fileRow.querySelector(".file-mark").textContent = "✓";
+    document.getElementById(`file-state-${fileIndex + 1}`).textContent = "UNLOCKED";
+
+    unlockToastFile.textContent = `${puzzles[fileIndex].file} is ready to access.`;
+    unlockToast.hidden = false;
+    if (toastTimeout) {
+      window.clearTimeout(toastTimeout);
+    }
+    toastTimeout = window.setTimeout(() => {
+      unlockToast.hidden = true;
+      toastTimeout = 0;
+    }, 3200);
   }
 
   function finishGame() {
@@ -284,9 +304,11 @@
     }
 
     answerInput.removeAttribute("aria-invalid");
+    const solvedPuzzle = currentPuzzle;
     currentPuzzle += 1;
     score += 100;
     scoreDisplay.textContent = String(score).padStart(3, "0");
+    unlockFile(solvedPuzzle);
     updateVaultProgress(currentPuzzle);
 
     if (currentPuzzle === puzzles.length) {
@@ -296,7 +318,7 @@
 
     showPuzzle();
     answerFeedback.dataset.state = "success";
-    answerFeedback.textContent = `Correct! File ${currentPuzzle} unlocked. Next cipher ready.`;
+    answerFeedback.textContent = `Correct! ${puzzles[solvedPuzzle].file} unlocked. Next puzzle is ready.`;
     answerInput.focus();
   });
 

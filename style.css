@@ -748,7 +748,7 @@ p {
 .vault-display {
   position: relative;
   display: grid;
-  min-height: 210px;
+  min-height: 165px;
   flex: 1;
   place-items: center;
   overflow: hidden;
@@ -816,6 +816,87 @@ p {
   height: 34px;
 }
 
+.virtual-files {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 14px;
+}
+
+.file-row {
+  display: flex;
+  min-height: 40px;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 9px;
+  border: 1px solid rgba(186, 223, 208, 0.1);
+  border-radius: 8px;
+  background: rgba(5, 16, 20, 0.58);
+  transition: border-color 220ms ease, background 220ms ease, box-shadow 220ms ease;
+}
+
+.file-row[data-state="unlocked"] {
+  border-color: rgba(120, 243, 205, 0.48);
+  background: rgba(49, 153, 120, 0.12);
+  box-shadow: 0 0 20px rgba(89, 231, 179, 0.11), inset 0 0 16px rgba(89, 231, 179, 0.06);
+  animation: file-unlock 620ms ease-out both;
+}
+
+.file-mark {
+  display: grid;
+  width: 25px;
+  height: 25px;
+  flex: 0 0 25px;
+  place-items: center;
+  border: 1px solid rgba(219, 170, 114, 0.2);
+  border-radius: 6px;
+  color: #d7ad7d;
+  font-size: 11px;
+}
+
+.file-row[data-state="unlocked"] .file-mark {
+  border-color: rgba(120, 243, 205, 0.42);
+  color: var(--mint);
+}
+
+.file-details {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  gap: 3px;
+}
+
+.file-details strong,
+.file-details > span,
+.file-state {
+  font-family: "Consolas", "SFMono-Regular", monospace;
+}
+
+.file-details strong {
+  overflow: hidden;
+  color: #d7e4dc;
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.07em;
+  text-overflow: ellipsis;
+}
+
+.file-details > span {
+  color: rgba(199, 218, 207, 0.4);
+  font-size: 7px;
+  letter-spacing: 0.1em;
+}
+
+.file-state {
+  flex: 0 0 auto;
+  color: #d7ad7d;
+  font-size: 7px;
+  letter-spacing: 0.08em;
+}
+
+.file-row[data-state="unlocked"] .file-state {
+  color: var(--mint);
+}
+
 .vault-panel-footer {
   display: flex;
   justify-content: space-between;
@@ -848,8 +929,69 @@ p {
   background: linear-gradient(90deg, rgba(120, 243, 205, 0.65), rgba(120, 243, 205, 0.2));
 }
 
+.unlock-toast {
+  position: absolute;
+  z-index: 2;
+  right: clamp(24px, 5.6vw, 82px);
+  bottom: clamp(72px, 9vh, 100px);
+  display: flex;
+  min-width: 235px;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 17px;
+  border: 1px solid rgba(120, 243, 205, 0.36);
+  border-radius: 11px;
+  background: rgba(11, 33, 31, 0.96);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.38), 0 0 26px rgba(89, 231, 179, 0.12);
+  animation: toast-arrive 240ms ease-out both;
+}
+
+.toast-check {
+  display: grid;
+  width: 27px;
+  height: 27px;
+  flex: 0 0 27px;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(120, 243, 205, 0.14);
+  color: var(--mint);
+  font-size: 15px;
+}
+
+.toast-copy {
+  display: grid;
+  gap: 4px;
+}
+
+.toast-copy strong,
+.toast-copy > span {
+  font-family: "Consolas", "SFMono-Regular", monospace;
+}
+
+.toast-copy strong {
+  color: var(--mint);
+  font-size: 9px;
+  letter-spacing: 0.13em;
+}
+
+.toast-copy > span {
+  color: rgba(228, 241, 233, 0.75);
+  font-size: 9px;
+}
+
 @keyframes orbit-turn {
   to { transform: rotate(360deg); }
+}
+
+@keyframes file-unlock {
+  0% { transform: scale(0.97); filter: brightness(1.8); }
+  65% { transform: scale(1.015); }
+  100% { transform: scale(1); filter: brightness(1); }
+}
+
+@keyframes toast-arrive {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 [hidden] {
@@ -922,7 +1064,16 @@ p {
   }
 
   .vault-panel {
-    min-height: 320px;
+    min-height: 430px;
+  }
+
+  .vault-display {
+    min-height: 155px;
+  }
+
+  .unlock-toast {
+    right: 20px;
+    bottom: 68px;
   }
 
   .footer-bar {
@@ -1039,5 +1190,6 @@ p {
   *::after {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
   }
 }
