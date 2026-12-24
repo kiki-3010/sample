@@ -187,6 +187,7 @@
   const answerInput = document.getElementById("answer-input");
   const answerFeedback = document.getElementById("answer-feedback");
   const scoreDisplay = document.getElementById("score-display");
+  const timerDisplay = document.getElementById("timer-display");
   const levelNumber = document.getElementById("level-number");
   const puzzleIndex = document.getElementById("puzzle-index");
   const encryptedText = document.getElementById("encrypted-text");
@@ -204,9 +205,15 @@
   const submitButton = answerForm.querySelector('button[type="submit"]');
   const unlockToast = document.getElementById("unlock-toast");
   const unlockToastFile = document.getElementById("unlock-toast-file");
+  const gameOverScreen = document.getElementById("game-over-screen");
+  const gameOverScore = document.getElementById("game-over-score");
+  const restartButton = document.getElementById("restart-button");
   let currentPuzzle = 0;
   let score = 0;
   let toastTimeout = 0;
+  let remainingSeconds = 120;
+  let timerInterval = null;
+  let gameEnded = false;
 
   function showPuzzle() {
     const puzzle = puzzles[currentPuzzle];
@@ -221,6 +228,7 @@
     panelKicker.textContent = "INCOMING TRANSMISSION";
     answerInput.value = "";
     answerInput.disabled = false;
+    answerInput.removeAttribute("aria-invalid");
     submitButton.disabled = false;
     answerFeedback.dataset.state = "info";
     answerFeedback.textContent = "Enter the decrypted word and submit.";
@@ -232,6 +240,47 @@
     });
     vaultProgress.setAttribute("aria-label", `Vault access: ${unlockedCount} of ${puzzles.length} files unlocked`);
     fileStatus.textContent = `${unlockedCount} / ${puzzles.length} FILES UNLOCKED`;
+  }
+
+  function renderTimer() {
+    const minutes = Math.floor(remainingSeconds / 60);
+    const seconds = remainingSeconds % 60;
+    timerDisplay.textContent = `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+  }
+
+  function stopTimer() {
+    if (timerInterval !== null) {
+      window.clearInterval(timerInterval);
+      timerInterval = null;
+    }
+  }
+
+  function startTimer() {
+    stopTimer();
+    remainingSeconds = 120;
+    renderTimer();
+    timerInterval = window.setInterval(() => {
+      if (gameEnded) {
+        stopTimer();
+        return;
+      }
+
+      remainingSeconds = Math.max(0, remainingSeconds - 1);
+      renderTimer();
+      if (remainingSeconds === 0) {
+        stopTimer();
+        gameEnded = true;
+        gameInterface.hidden = true;
+        gameOverScore.textContent = String(score).padStart(3, "0");
+        gameOverScreen.hidden = false;
+        unlockToast.hidden = true;
+        restartButton.focus();
+        if (toastTimeout) {
+          window.clearTimeout(toastTimeout);
+          toastTimeout = 0;
+        }
+      }
+    }, 1000);
   }
 
   function unlockFile(fileIndex) {
@@ -252,6 +301,8 @@
   }
 
   function finishGame() {
+    gameEnded = true;
+    stopTimer();
     panelKicker.textContent = "SEQUENCE COMPLETE";
     puzzleTitle.textContent = "Vault access granted";
     panelDescription.textContent = `Every cipher has been decrypted. Final score: ${score} points.`;
@@ -266,15 +317,54 @@
     answerFeedback.textContent = `Vault unlocked! Final score: ${score} points.`;
   }
 
+  function resetGame() {
+    stopTimer();
+    if (toastTimeout) {
+      window.clearTimeout(toastTimeout);
+      toastTimeout = 0;
+    }
+    unlockToast.hidden = true;
+    currentPuzzle = 0;
+    score = 0;
+    gameEnded = false;
+    scoreDisplay.textContent = "000";
+    gameOverScore.textContent = "000";
+    gameOverScreen.hidden = true;
+    vaultStatus.textContent = "LOCKED";
+    lockStatus.classList.remove("is-unlocked");
+    for (let index = 0; index < puzzles.length; index += 1) {
+      const fileNumber = index + 1;
+      const fileRow = document.getElementById(`file-row-${fileNumber}`);
+      fileRow.dataset.state = "locked";
+      fileRow.querySelector(".file-mark").textContent = "◈";
+      document.getElementById(`file-state-${fileNumber}`).textContent = "LOCKED";
+    }
+    updateVaultProgress(0);
+    showPuzzle();
+  }
+
+  function startGame() {
+    resetGame();
+    welcomeScreen.hidden = true;
+    gameOverScreen.hidden = true;
+    gameInterface.hidden = false;
+    answerInput.focus();
+    startTimer();
+  }
+
   showPuzzle();
 
   document.getElementById("start-button").addEventListener("click", () => {
-    welcomeScreen.hidden = true;
-    gameInterface.hidden = false;
-    answerInput.focus();
+    startGame();
+  });
+
+  restartButton.addEventListener("click", () => {
+    startGame();
   });
 
   document.getElementById("exit-game-button").addEventListener("click", () => {
+    stopTimer();
+    gameEnded = true;
     gameInterface.hidden = true;
     welcomeScreen.hidden = false;
     document.getElementById("start-button").focus();
@@ -282,7 +372,7 @@
 
   answerForm.addEventListener("submit", (event) => {
     event.preventDefault();
-    if (currentPuzzle >= puzzles.length) {
+    if (gameEnded || currentPuzzle >= puzzles.length) {
       return;
     }
 
@@ -340,5 +430,9 @@
 
   window.addEventListener("pagehide", () => {
     window.cancelAnimationFrame(animationFrame);
+    stopTimer();
+    if (toastTimeout) {
+      window.clearTimeout(toastTimeout);
+    }
   });
 })();

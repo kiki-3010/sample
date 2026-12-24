@@ -408,6 +408,94 @@ p {
   scrollbar-color: rgba(120, 243, 205, 0.35) transparent;
 }
 
+.game-over-screen {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background:
+    radial-gradient(ellipse at 50% 40%, rgba(35, 91, 78, 0.24), transparent 58%),
+    rgba(4, 11, 15, 0.88);
+  backdrop-filter: blur(12px);
+}
+
+.game-over-card {
+  width: min(440px, 100%);
+  padding: clamp(26px, 6vw, 46px);
+  border: 1px solid rgba(120, 243, 205, 0.22);
+  border-radius: 18px;
+  background: linear-gradient(145deg, rgba(16, 34, 37, 0.97), rgba(8, 20, 25, 0.98));
+  box-shadow: 0 25px 90px rgba(0, 0, 0, 0.55), 0 0 48px rgba(74, 226, 181, 0.08);
+  text-align: center;
+}
+
+.game-over-card .eyebrow {
+  justify-content: center;
+  margin-bottom: 22px;
+}
+
+.game-over-icon {
+  display: grid;
+  width: 58px;
+  height: 58px;
+  place-items: center;
+  margin: 0 auto 17px;
+  border: 1px solid rgba(239, 189, 130, 0.3);
+  border-radius: 17px;
+  background: rgba(239, 189, 130, 0.07);
+  color: #efbd82;
+  font-size: 25px;
+}
+
+.game-over-card h2 {
+  margin-bottom: 12px;
+  font-size: clamp(40px, 8vw, 54px);
+  font-weight: 540;
+  letter-spacing: -0.06em;
+}
+
+.game-over-card h2 span {
+  color: var(--mint);
+}
+
+.game-over-copy {
+  margin-bottom: 23px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.game-over-score {
+  display: grid;
+  gap: 7px;
+  margin: 0 auto 22px;
+  padding: 15px;
+  border: 1px solid rgba(186, 223, 208, 0.12);
+  border-radius: 10px;
+  background: rgba(4, 14, 18, 0.58);
+}
+
+.game-over-score span {
+  color: rgba(209, 229, 219, 0.48);
+  font-family: "Consolas", "SFMono-Regular", monospace;
+  font-size: 8px;
+  letter-spacing: 0.16em;
+}
+
+.game-over-score strong {
+  color: var(--mint);
+  font-family: "Consolas", "SFMono-Regular", monospace;
+  font-size: 27px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+}
+
+.restart-button {
+  width: 100%;
+}
+
 .game-heading-row {
   display: flex;
   align-items: flex-end;

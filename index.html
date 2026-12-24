@@ -62,7 +62,7 @@
               </div>
               <div class="stat-card">
                 <span>TIME</span>
-                <strong id="timer-display">05:00</strong>
+                <strong id="timer-display">02:00</strong>
               </div>
               <div class="stat-card">
                 <span>LEVEL</span>
@@ -150,6 +150,23 @@
               <span class="progress-segment" data-unlocked="false"></span>
             </div>
           </aside>
+        </div>
+      </section>
+
+      <section class="game-over-screen" id="game-over-screen" aria-labelledby="game-over-title" hidden>
+        <div class="game-over-card">
+          <p class="eyebrow"><span aria-hidden="true"></span> CONNECTION LOST <span class="eyebrow-divider">/</span> TIMEOUT</p>
+          <div class="game-over-icon" aria-hidden="true">⌛</div>
+          <h2 id="game-over-title">Time's up<span>.</span></h2>
+          <p class="game-over-copy">The vault sealed before the sequence was complete. Regroup and try again.</p>
+          <div class="game-over-score">
+            <span>FINAL SCORE</span>
+            <strong id="game-over-score">000</strong>
+          </div>
+          <button class="button button-primary restart-button" id="restart-button" type="button">
+            <span>Restart</span>
+            <span class="button-arrow" aria-hidden="true">↻</span>
+          </button>
         </div>
       </section>
 
