@@ -176,19 +176,25 @@
   }
 
   const welcomeScreen = document.getElementById("welcome-screen");
-  const gameReadyScreen = document.getElementById("game-ready");
   const instructionsScreen = document.getElementById("instructions-screen");
+  const gameInterface = document.getElementById("game-interface");
 
   document.getElementById("start-button").addEventListener("click", () => {
     welcomeScreen.hidden = true;
-    gameReadyScreen.hidden = false;
-    document.getElementById("return-button").focus();
+    gameInterface.hidden = false;
+    document.getElementById("answer-input").focus();
   });
 
-  document.getElementById("return-button").addEventListener("click", () => {
-    gameReadyScreen.hidden = true;
+  document.getElementById("exit-game-button").addEventListener("click", () => {
+    gameInterface.hidden = true;
     welcomeScreen.hidden = false;
     document.getElementById("start-button").focus();
+  });
+
+  document.getElementById("answer-form").addEventListener("submit", (event) => {
+    event.preventDefault();
+    document.getElementById("answer-feedback").textContent =
+      "Puzzle validation is not active yet. Your answer was not submitted.";
   });
 
   document.getElementById("instructions-button").addEventListener("click", () => {

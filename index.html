@@ -47,11 +47,93 @@
         <p class="microcopy"><span aria-hidden="true">◈</span> YOUR NEXT MOVE CHANGES EVERYTHING</p>
       </section>
 
-      <section class="game-ready" id="game-ready" aria-labelledby="ready-title" hidden>
-        <p class="eyebrow"><span aria-hidden="true"></span> CONNECTION ESTABLISHED</p>
-        <h2 id="ready-title">The vault is waiting.</h2>
-        <p class="intro-copy">Your encryption challenge is not online yet.<br>Return to the welcome screen for now.</p>
-        <button class="button button-secondary" id="return-button" type="button">Return to welcome screen</button>
+      <section class="game-interface" id="game-interface" aria-label="Game interface" hidden>
+        <div class="game-heading-row">
+          <div class="game-heading">
+            <p class="eyebrow"><span aria-hidden="true"></span> PUZZLE SEQUENCE <span class="eyebrow-divider">/</span> 01</p>
+            <h2>Break the cipher<span>.</span></h2>
+            <p>Decrypt the intercepted transmission to unlock the file.</p>
+          </div>
+          <div class="game-toolbar">
+            <div class="game-stats" aria-label="Game status">
+              <div class="stat-card">
+                <span>SCORE</span>
+                <strong id="score-display">000</strong>
+              </div>
+              <div class="stat-card">
+                <span>TIME</span>
+                <strong id="timer-display">05:00</strong>
+              </div>
+              <div class="stat-card">
+                <span>LEVEL</span>
+                <strong id="level-display">01<span> / 03</span></strong>
+              </div>
+            </div>
+            <button class="exit-button" id="exit-game-button" type="button">
+              <span aria-hidden="true">←</span> Exit to menu
+            </button>
+          </div>
+        </div>
+
+        <div class="game-panels">
+          <section class="puzzle-panel" aria-labelledby="puzzle-title">
+            <div class="panel-topline">
+              <span class="panel-kicker">INCOMING TRANSMISSION</span>
+              <span class="cipher-tag">CAESAR CIPHER <span>·</span> SHIFT +3</span>
+            </div>
+            <h3 id="puzzle-title">Intercepted message</h3>
+            <p class="panel-description">The archive sent a message in a simple substitution cipher. Decrypt it to reveal the file key.</p>
+            <div class="cipher-message">
+              <span class="cipher-label"><span aria-hidden="true"></span> ENCRYPTED MESSAGE</span>
+              <code>WKH YDXOW LV VHDOHG</code>
+              <span class="cipher-hint">Each letter has been shifted <strong>3 places forward.</strong></span>
+            </div>
+            <form class="answer-form" id="answer-form">
+              <label for="answer-input">YOUR DECRYPTED ANSWER</label>
+              <div class="answer-row">
+                <input id="answer-input" name="answer" type="text" placeholder="Type the decrypted message..." autocomplete="off" spellcheck="false" required aria-describedby="answer-feedback">
+                <button class="button button-primary submit-button" type="submit">
+                  Submit <span class="button-arrow" aria-hidden="true">↗</span>
+                </button>
+              </div>
+              <p class="form-feedback" id="answer-feedback" aria-live="polite">Puzzle validation is not active in this interface preview.</p>
+            </form>
+          </section>
+
+          <aside class="vault-panel" aria-labelledby="vault-title">
+            <div class="vault-panel-header">
+              <div>
+                <span class="panel-kicker">SECURE ARCHIVE</span>
+                <h3 id="vault-title">Encryption Vault</h3>
+              </div>
+              <span class="lock-status"><span aria-hidden="true"></span> LOCKED</span>
+            </div>
+            <div class="vault-display" aria-hidden="true">
+              <div class="vault-orbit vault-orbit-outer"></div>
+              <div class="vault-orbit vault-orbit-inner"></div>
+              <div class="vault-door">
+                <div class="vault-bolts"><i></i><i></i><i></i><i></i></div>
+                <div class="vault-lock">
+                  <svg viewBox="0 0 48 48" fill="none">
+                    <path d="M15 21v-5a9 9 0 0 1 18 0v5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                    <rect x="10" y="20" width="28" height="21" rx="5" stroke="currentColor" stroke-width="2.5"/>
+                    <circle cx="24" cy="30" r="2.5" fill="currentColor"/>
+                    <path d="M24 32.5v3" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                  </svg>
+                </div>
+              </div>
+            </div>
+            <div class="vault-panel-footer">
+              <span>ACCESS PROTOCOL</span>
+              <strong>3 FILES ENCRYPTED</strong>
+            </div>
+            <div class="vault-progress" aria-label="Vault access: 0 of 3 files unlocked">
+              <span class="progress-segment"></span>
+              <span class="progress-segment"></span>
+              <span class="progress-segment"></span>
+            </div>
+          </aside>
+        </div>
       </section>
 
       <section class="instructions-screen" id="instructions-screen" aria-labelledby="instructions-title" hidden>
