@@ -254,7 +254,7 @@
   function finishGame() {
     panelKicker.textContent = "SEQUENCE COMPLETE";
     puzzleTitle.textContent = "Vault access granted";
-    panelDescription.textContent = "Every cipher has been decrypted. All files are now unlocked.";
+    panelDescription.textContent = `Every cipher has been decrypted. Final score: ${score} points.`;
     encryptedText.textContent = "ACCESS GRANTED";
     shiftValue.textContent = "ALL FILES DECRYPTED";
     cipherHint.textContent = "Encryption sequence complete.";
@@ -263,7 +263,7 @@
     answerInput.disabled = true;
     submitButton.disabled = true;
     answerFeedback.dataset.state = "success";
-    answerFeedback.textContent = "All puzzles solved. The vault is open.";
+    answerFeedback.textContent = `Vault unlocked! Final score: ${score} points.`;
   }
 
   showPuzzle();
@@ -306,7 +306,7 @@
     answerInput.removeAttribute("aria-invalid");
     const solvedPuzzle = currentPuzzle;
     currentPuzzle += 1;
-    score += 100;
+    score += 10;
     scoreDisplay.textContent = String(score).padStart(3, "0");
     unlockFile(solvedPuzzle);
     updateVaultProgress(currentPuzzle);
