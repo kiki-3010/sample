@@ -178,11 +178,80 @@
   const welcomeScreen = document.getElementById("welcome-screen");
   const instructionsScreen = document.getElementById("instructions-screen");
   const gameInterface = document.getElementById("game-interface");
+  const puzzles = [
+    { encrypted: "IFMMP", shift: 1, answer: "HELLO" },
+    { encrypted: "FDW", shift: 3, answer: "CAT" },
+    { encrypted: "WKH YDXOW", shift: 3, answer: "THE VAULT" },
+  ];
+  const answerForm = document.getElementById("answer-form");
+  const answerInput = document.getElementById("answer-input");
+  const answerFeedback = document.getElementById("answer-feedback");
+  const scoreDisplay = document.getElementById("score-display");
+  const levelNumber = document.getElementById("level-number");
+  const puzzleIndex = document.getElementById("puzzle-index");
+  const encryptedText = document.getElementById("encrypted-text");
+  const shiftValue = document.getElementById("shift-value");
+  const cipherHint = document.getElementById("cipher-hint");
+  const shiftDescription = document.getElementById("shift-description");
+  const progressSegments = document.querySelectorAll(".progress-segment");
+  const vaultProgress = document.querySelector(".vault-progress");
+  const fileStatus = document.getElementById("file-status");
+  const vaultStatus = document.getElementById("vault-status-text");
+  const lockStatus = document.querySelector(".lock-status");
+  const puzzleTitle = document.getElementById("puzzle-title");
+  const panelDescription = document.querySelector(".panel-description");
+  const panelKicker = document.querySelector(".panel-kicker");
+  const submitButton = answerForm.querySelector('button[type="submit"]');
+  let currentPuzzle = 0;
+  let score = 0;
+
+  function showPuzzle() {
+    const puzzle = puzzles[currentPuzzle];
+    const sequence = String(currentPuzzle + 1).padStart(2, "0");
+    puzzleIndex.textContent = sequence;
+    levelNumber.textContent = sequence;
+    encryptedText.textContent = puzzle.encrypted;
+    shiftValue.textContent = `SHIFT +${puzzle.shift}`;
+    shiftDescription.textContent = `${puzzle.shift} ${puzzle.shift === 1 ? "place" : "places"} forward.`;
+    puzzleTitle.textContent = "Intercepted message";
+    panelDescription.textContent = "The archive sent a message in a simple substitution cipher. Decrypt it to reveal the file key.";
+    panelKicker.textContent = "INCOMING TRANSMISSION";
+    answerInput.value = "";
+    answerInput.disabled = false;
+    submitButton.disabled = false;
+    answerFeedback.dataset.state = "info";
+    answerFeedback.textContent = "Enter the decrypted word and submit.";
+  }
+
+  function updateVaultProgress(unlockedCount) {
+    progressSegments.forEach((segment, index) => {
+      segment.dataset.unlocked = String(index < unlockedCount);
+    });
+    vaultProgress.setAttribute("aria-label", `Vault access: ${unlockedCount} of ${puzzles.length} files unlocked`);
+    fileStatus.textContent = `${unlockedCount} / ${puzzles.length} FILES UNLOCKED`;
+  }
+
+  function finishGame() {
+    panelKicker.textContent = "SEQUENCE COMPLETE";
+    puzzleTitle.textContent = "Vault access granted";
+    panelDescription.textContent = "Every cipher has been decrypted. All files are now unlocked.";
+    encryptedText.textContent = "ACCESS GRANTED";
+    shiftValue.textContent = "ALL FILES DECRYPTED";
+    cipherHint.textContent = "Encryption sequence complete.";
+    vaultStatus.textContent = "UNLOCKED";
+    lockStatus.classList.add("is-unlocked");
+    answerInput.disabled = true;
+    submitButton.disabled = true;
+    answerFeedback.dataset.state = "success";
+    answerFeedback.textContent = "All puzzles solved. The vault is open.";
+  }
+
+  showPuzzle();
 
   document.getElementById("start-button").addEventListener("click", () => {
     welcomeScreen.hidden = true;
     gameInterface.hidden = false;
-    document.getElementById("answer-input").focus();
+    answerInput.focus();
   });
 
   document.getElementById("exit-game-button").addEventListener("click", () => {
@@ -191,10 +260,36 @@
     document.getElementById("start-button").focus();
   });
 
-  document.getElementById("answer-form").addEventListener("submit", (event) => {
+  answerForm.addEventListener("submit", (event) => {
     event.preventDefault();
-    document.getElementById("answer-feedback").textContent =
-      "Puzzle validation is not active yet. Your answer was not submitted.";
+    if (currentPuzzle >= puzzles.length) {
+      return;
+    }
+
+    const submittedAnswer = answerInput.value.trim().replace(/\s+/g, " ").toUpperCase();
+    const correctAnswer = puzzles[currentPuzzle].answer.toUpperCase();
+    if (submittedAnswer !== correctAnswer) {
+      answerInput.setAttribute("aria-invalid", "true");
+      answerFeedback.dataset.state = "error";
+      answerFeedback.textContent = "Not quite. Check the shift value and try again.";
+      return;
+    }
+
+    answerInput.removeAttribute("aria-invalid");
+    currentPuzzle += 1;
+    score += 100;
+    scoreDisplay.textContent = String(score).padStart(3, "0");
+    updateVaultProgress(currentPuzzle);
+
+    if (currentPuzzle === puzzles.length) {
+      finishGame();
+      return;
+    }
+
+    showPuzzle();
+    answerFeedback.dataset.state = "success";
+    answerFeedback.textContent = `Correct! File ${currentPuzzle} unlocked. Next cipher ready.`;
+    answerInput.focus();
   });
 
   document.getElementById("instructions-button").addEventListener("click", () => {

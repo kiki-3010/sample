@@ -681,6 +681,24 @@ p {
   letter-spacing: 0.04em;
 }
 
+.form-feedback[data-state="error"] {
+  color: #ffad9d;
+}
+
+.form-feedback[data-state="success"] {
+  color: var(--mint);
+}
+
+.answer-row input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.submit-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 .vault-panel {
   display: flex;
   flex-direction: column;
@@ -709,12 +727,22 @@ p {
   letter-spacing: 0.1em;
 }
 
-.lock-status span {
+.lock-status > span:first-child {
   width: 5px;
   height: 5px;
   border-radius: 50%;
   background: #efbd82;
   box-shadow: 0 0 8px rgba(239, 189, 130, 0.75);
+}
+
+.lock-status.is-unlocked {
+  border-color: rgba(120, 243, 205, 0.3);
+  color: var(--mint);
+}
+
+.lock-status.is-unlocked > span:first-child {
+  background: var(--mint);
+  box-shadow: 0 0 8px rgba(120, 243, 205, 0.8);
 }
 
 .vault-display {
@@ -816,7 +844,7 @@ p {
   background: rgba(120, 243, 205, 0.2);
 }
 
-.progress-segment:first-child {
+.progress-segment[data-unlocked="true"] {
   background: linear-gradient(90deg, rgba(120, 243, 205, 0.65), rgba(120, 243, 205, 0.2));
 }
 
