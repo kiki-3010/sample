@@ -177,6 +177,7 @@
 
   const welcomeScreen = document.getElementById("welcome-screen");
   const instructionsScreen = document.getElementById("instructions-screen");
+  const gameShell = document.querySelector(".game-shell");
   const gameInterface = document.getElementById("game-interface");
   const puzzles = [
     { encrypted: "IFMMP", shift: 1, answer: "HELLO", file: "ACCESS_LOG.TXT" },
@@ -193,7 +194,7 @@
   const shiftValue = document.getElementById("shift-value");
   const cipherHint = document.getElementById("cipher-hint");
   const shiftDescription = document.getElementById("shift-description");
-  const progressSegments = document.querySelectorAll(".progress-segment");
+  const progressSegments = document.querySelectorAll(".vault-panel .progress-segment");
   const vaultProgress = document.querySelector(".vault-progress");
   const fileStatus = document.getElementById("file-status");
   const vaultStatus = document.getElementById("vault-status-text");
@@ -211,12 +212,45 @@
   const levelCompleteScore = document.getElementById("level-complete-score");
   const levelTwoScreen = document.getElementById("level-two-screen");
   const proceedToLevelTwoButton = document.getElementById("proceed-to-level-two");
+  const beginLevelTwoButton = document.getElementById("begin-level-two");
+  const levelTwoGameScreen = document.getElementById("level-two-game-screen");
+  const levelTwoCompleteScreen = document.getElementById("level-two-complete-screen");
+  const levelTwoPuzzles = [
+    { encrypted: "LXFOPV EF RNHR", key: "LEMON", answer: "ATTACK AT DAWN", switches: { relay: true, signal: true } },
+    { encrypted: "RIJVS UYVJN", key: "KEY", answer: "HELLO WORLD", switches: { relay: true, signal: false } },
+    { encrypted: "XOXPV", key: "CODE", answer: "VAULT", switches: { relay: false, signal: false } },
+  ];
+  const levelTwoPuzzleIndex = document.getElementById("level-two-puzzle-index");
+  const levelTwoCipher = document.getElementById("level-two-cipher");
+  const levelTwoKey = document.getElementById("level-two-key");
+  const levelTwoCipherHint = document.getElementById("level-two-cipher-hint");
+  const levelTwoAnswerForm = document.getElementById("level-two-answer-form");
+  const levelTwoAnswerInput = document.getElementById("level-two-answer-input");
+  const levelTwoAnswerFeedback = document.getElementById("level-two-answer-feedback");
+  const levelTwoSubmitButton = levelTwoAnswerForm.querySelector('button[type="submit"]');
+  const levelTwoScoreDisplay = document.getElementById("level-two-score-display");
+  const levelTwoTimerDisplay = document.getElementById("level-two-timer-display");
+  const levelTwoProgressSegments = document.querySelectorAll(".level-two-progress .progress-segment");
+  const levelTwoProgressCount = document.getElementById("level-two-progress-count");
+  const relaySwitch = document.getElementById("relay-switch");
+  const signalSwitch = document.getElementById("signal-switch");
+  const resourceCount = document.getElementById("resource-count");
+  const resourcePips = document.querySelectorAll(".resource-pips span");
+  const resourceFeedback = document.getElementById("resource-feedback");
+  const switchTarget = document.querySelector("#switch-target strong");
+  const levelTwoFinalScore = document.getElementById("level-two-final-score");
   let currentPuzzle = 0;
+  let currentLevelTwoPuzzle = 0;
   let score = 0;
+  let levelTwoStartingScore = 0;
   let toastTimeout = 0;
   let remainingSeconds = 120;
   let timerInterval = null;
   let gameEnded = false;
+  let activeLevel = 1;
+  let levelTwoCharges = 5;
+  let relayOn = false;
+  let signalOn = false;
 
   function showPuzzle() {
     const puzzle = puzzles[currentPuzzle];
@@ -247,7 +281,9 @@
   function renderTimer() {
     const minutes = Math.floor(remainingSeconds / 60);
     const seconds = remainingSeconds % 60;
-    timerDisplay.textContent = `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+    const time = `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+    timerDisplay.textContent = time;
+    levelTwoTimerDisplay.textContent = time;
   }
 
   function stopTimer() {
@@ -257,9 +293,9 @@
     }
   }
 
-  function startTimer() {
+  function startTimer(duration) {
     stopTimer();
-    remainingSeconds = 120;
+    remainingSeconds = duration;
     renderTimer();
     timerInterval = window.setInterval(() => {
       if (gameEnded) {
@@ -273,6 +309,7 @@
         stopTimer();
         gameEnded = true;
         gameInterface.hidden = true;
+        levelTwoGameScreen.hidden = true;
         gameOverScore.textContent = String(score).padStart(3, "0");
         gameOverScreen.hidden = false;
         unlockToast.hidden = true;
@@ -323,6 +360,168 @@
     proceedToLevelTwoButton.focus();
   }
 
+  function showLevelTwoPuzzle() {
+    const puzzle = levelTwoPuzzles[currentLevelTwoPuzzle];
+    levelTwoPuzzleIndex.textContent = String(currentLevelTwoPuzzle + 1).padStart(2, "0");
+    levelTwoCipher.textContent = puzzle.encrypted;
+    levelTwoKey.textContent = puzzle.key;
+    levelTwoCipherHint.textContent = "Repeat the key across the letters (skip spaces) and subtract each key shift.";
+    switchTarget.textContent = `Relay ${puzzle.switches.relay ? "ON" : "OFF"} · Signal ${puzzle.switches.signal ? "ON" : "OFF"}`;
+    levelTwoAnswerInput.value = "";
+    levelTwoAnswerInput.disabled = false;
+    levelTwoAnswerInput.removeAttribute("aria-invalid");
+    levelTwoSubmitButton.disabled = false;
+    levelTwoAnswerFeedback.dataset.state = "info";
+    levelTwoAnswerFeedback.textContent = "Match the switch pattern, then enter the decrypted message.";
+    levelTwoProgressCount.textContent = `${currentLevelTwoPuzzle} / ${levelTwoPuzzles.length}`;
+    levelTwoProgressSegments.forEach((segment, index) => {
+      segment.dataset.unlocked = String(index < currentLevelTwoPuzzle);
+    });
+    updateLevelTwoResources();
+  }
+
+  function updateLevelTwoResources() {
+    resourceCount.textContent = String(levelTwoCharges).padStart(2, "0");
+    resourcePips.forEach((pip, index) => {
+      pip.dataset.available = String(index < levelTwoCharges);
+    });
+    document.querySelector(".resource-pips").setAttribute(
+      "aria-label",
+      `${levelTwoCharges} of 5 power cells remaining`,
+    );
+    relaySwitch.disabled = levelTwoCharges === 0;
+    signalSwitch.disabled = levelTwoCharges === 0;
+    if (levelTwoCharges === 0) {
+      resourceFeedback.textContent = "No power cells remain. Restart Level 2 to reset the switches.";
+    } else {
+      resourceFeedback.textContent = `${levelTwoCharges} power ${levelTwoCharges === 1 ? "cell" : "cells"} remaining. Each switch flip costs one.`;
+    }
+  }
+
+  function setSwitchState(button, enabled) {
+    button.setAttribute("aria-pressed", String(enabled));
+    button.querySelector(".switch-state-label").textContent = enabled ? "ON" : "OFF";
+  }
+
+  function toggleLevelTwoSwitch(name) {
+    if (gameEnded || levelTwoCharges === 0) {
+      return;
+    }
+
+    levelTwoCharges -= 1;
+    if (name === "relay") {
+      relayOn = !relayOn;
+      setSwitchState(relaySwitch, relayOn);
+    } else {
+      signalOn = !signalOn;
+      setSwitchState(signalSwitch, signalOn);
+    }
+    updateLevelTwoResources();
+    levelTwoAnswerFeedback.dataset.state = "info";
+    levelTwoAnswerFeedback.textContent = `${name === "relay" ? "Power relay" : "Signal stabilizer"} switched ${name === "relay" ? (relayOn ? "ON" : "OFF") : (signalOn ? "ON" : "OFF")}.`;
+  }
+
+  function finishLevelTwo() {
+    gameEnded = true;
+    stopTimer();
+    levelTwoAnswerInput.disabled = true;
+    levelTwoSubmitButton.disabled = true;
+    levelTwoGameScreen.hidden = true;
+    levelTwoFinalScore.textContent = String(score).padStart(3, "0");
+    levelTwoCompleteScreen.hidden = false;
+    document.getElementById("return-to-menu").focus();
+  }
+
+  function startLevelTwo(isRestart = false) {
+    stopTimer();
+    if (toastTimeout) {
+      window.clearTimeout(toastTimeout);
+      toastTimeout = 0;
+    }
+    unlockToast.hidden = true;
+    if (isRestart) {
+      score = levelTwoStartingScore;
+    } else {
+      levelTwoStartingScore = score;
+    }
+
+    activeLevel = 2;
+    gameEnded = false;
+    currentLevelTwoPuzzle = 0;
+    levelTwoCharges = 5;
+    relayOn = false;
+    signalOn = false;
+    setSwitchState(relaySwitch, relayOn);
+    setSwitchState(signalSwitch, signalOn);
+    gameShell.dataset.environment = "level-two";
+    gameInterface.hidden = true;
+    gameOverScreen.hidden = true;
+    levelCompleteScreen.hidden = true;
+    levelTwoScreen.hidden = true;
+    levelTwoCompleteScreen.hidden = true;
+    levelTwoGameScreen.hidden = false;
+    scoreDisplay.textContent = String(score).padStart(3, "0");
+    levelTwoScoreDisplay.textContent = String(score).padStart(3, "0");
+    showLevelTwoPuzzle();
+    startTimer(180);
+    levelTwoAnswerInput.focus();
+  }
+
+  function submitLevelTwoAnswer(event) {
+    event.preventDefault();
+    if (gameEnded || currentLevelTwoPuzzle >= levelTwoPuzzles.length) {
+      return;
+    }
+
+    const submittedAnswer = levelTwoAnswerInput.value.trim().replace(/\s+/g, " ").toUpperCase();
+    if (!submittedAnswer) {
+      levelTwoAnswerInput.setAttribute("aria-invalid", "true");
+      levelTwoAnswerFeedback.dataset.state = "error";
+      levelTwoAnswerFeedback.textContent = "Enter the decrypted message before submitting.";
+      levelTwoAnswerInput.focus();
+      return;
+    }
+
+    const puzzle = levelTwoPuzzles[currentLevelTwoPuzzle];
+    if (submittedAnswer !== puzzle.answer) {
+      levelTwoAnswerInput.setAttribute("aria-invalid", "true");
+      levelTwoAnswerFeedback.dataset.state = "error";
+      levelTwoAnswerFeedback.textContent = "That message is not correct. Check the key and try again.";
+      return;
+    }
+
+    if (relayOn !== puzzle.switches.relay || signalOn !== puzzle.switches.signal) {
+      levelTwoAnswerInput.removeAttribute("aria-invalid");
+      levelTwoAnswerFeedback.dataset.state = "error";
+      if (levelTwoCharges === 0) {
+        levelTwoAnswerFeedback.textContent = "Correct message, but the switches do not match. No power cells remain; restart Level 2.";
+      } else {
+        levelTwoAnswerFeedback.textContent = `Correct message. Set Power relay ${puzzle.switches.relay ? "ON" : "OFF"} and Signal stabilizer ${puzzle.switches.signal ? "ON" : "OFF"} to route it.`;
+      }
+      return;
+    }
+
+    levelTwoAnswerInput.removeAttribute("aria-invalid");
+    currentLevelTwoPuzzle += 1;
+    score += 20;
+    scoreDisplay.textContent = String(score).padStart(3, "0");
+    levelTwoScoreDisplay.textContent = String(score).padStart(3, "0");
+    levelTwoProgressCount.textContent = `${currentLevelTwoPuzzle} / ${levelTwoPuzzles.length}`;
+    levelTwoProgressSegments.forEach((segment, index) => {
+      segment.dataset.unlocked = String(index < currentLevelTwoPuzzle);
+    });
+
+    if (currentLevelTwoPuzzle === levelTwoPuzzles.length) {
+      finishLevelTwo();
+      return;
+    }
+
+    showLevelTwoPuzzle();
+    levelTwoAnswerFeedback.dataset.state = "success";
+    levelTwoAnswerFeedback.textContent = "Correct! Signal routed. Next cipher ready.";
+    levelTwoAnswerInput.focus();
+  }
+
   function resetGame() {
     stopTimer();
     if (toastTimeout) {
@@ -331,13 +530,17 @@
     }
     unlockToast.hidden = true;
     currentPuzzle = 0;
+    activeLevel = 1;
     score = 0;
     gameEnded = false;
+    gameShell.dataset.environment = "level-one";
     scoreDisplay.textContent = "000";
     gameOverScore.textContent = "000";
     gameOverScreen.hidden = true;
     levelCompleteScreen.hidden = true;
     levelTwoScreen.hidden = true;
+    levelTwoGameScreen.hidden = true;
+    levelTwoCompleteScreen.hidden = true;
     vaultStatus.textContent = "LOCKED";
     lockStatus.classList.remove("is-unlocked");
     for (let index = 0; index < puzzles.length; index += 1) {
@@ -357,7 +560,7 @@
     gameOverScreen.hidden = true;
     gameInterface.hidden = false;
     answerInput.focus();
-    startTimer();
+    startTimer(120);
   }
 
   showPuzzle();
@@ -367,18 +570,28 @@
   });
 
   restartButton.addEventListener("click", () => {
-    startGame();
+    if (activeLevel === 2) {
+      startLevelTwo(true);
+    } else {
+      startGame();
+    }
   });
 
   proceedToLevelTwoButton.addEventListener("click", () => {
     levelCompleteScreen.hidden = true;
     levelTwoScreen.hidden = false;
+    gameShell.dataset.environment = "level-two";
     document.getElementById("back-to-level-complete").focus();
+  });
+
+  beginLevelTwoButton.addEventListener("click", () => {
+    startLevelTwo();
   });
 
   document.getElementById("back-to-level-complete").addEventListener("click", () => {
     levelTwoScreen.hidden = true;
     levelCompleteScreen.hidden = false;
+    gameShell.dataset.environment = "level-one";
     proceedToLevelTwoButton.focus();
   });
 
@@ -387,6 +600,27 @@
     gameEnded = true;
     gameInterface.hidden = true;
     welcomeScreen.hidden = false;
+    gameShell.dataset.environment = "level-one";
+    document.getElementById("start-button").focus();
+  });
+
+  document.getElementById("exit-level-two-button").addEventListener("click", () => {
+    stopTimer();
+    gameEnded = true;
+    levelTwoGameScreen.hidden = true;
+    welcomeScreen.hidden = false;
+    gameShell.dataset.environment = "level-one";
+    document.getElementById("start-button").focus();
+  });
+
+  document.getElementById("restart-level-two").addEventListener("click", () => {
+    startLevelTwo(true);
+  });
+
+  document.getElementById("return-to-menu").addEventListener("click", () => {
+    levelTwoCompleteScreen.hidden = true;
+    welcomeScreen.hidden = false;
+    gameShell.dataset.environment = "level-one";
     document.getElementById("start-button").focus();
   });
 
@@ -431,6 +665,16 @@
     answerFeedback.textContent = `Correct! ${puzzles[solvedPuzzle].file} unlocked. Next puzzle is ready.`;
     answerInput.focus();
   });
+
+  relaySwitch.addEventListener("click", () => {
+    toggleLevelTwoSwitch("relay");
+  });
+
+  signalSwitch.addEventListener("click", () => {
+    toggleLevelTwoSwitch("signal");
+  });
+
+  levelTwoAnswerForm.addEventListener("submit", submitLevelTwoAnswer);
 
   document.getElementById("instructions-button").addEventListener("click", () => {
     welcomeScreen.hidden = true;
