@@ -50,7 +50,7 @@
       <section class="game-interface" id="game-interface" aria-label="Game interface" hidden>
         <div class="game-heading-row">
           <div class="game-heading">
-            <p class="eyebrow"><span aria-hidden="true"></span> PUZZLE SEQUENCE <span class="eyebrow-divider">/</span> <span id="puzzle-index">01</span></p>
+            <p class="eyebrow"><span aria-hidden="true"></span> LEVEL 1 <span class="eyebrow-divider">/</span> PUZZLE <span id="puzzle-index">01</span> OF 03</p>
             <h2>Break the cipher<span>.</span></h2>
             <p>Decrypt the intercepted transmission to unlock the file.</p>
           </div>
@@ -66,7 +66,7 @@
               </div>
               <div class="stat-card">
                 <span>LEVEL</span>
-                <strong id="level-display"><span id="level-number">01</span><span> / 03</span></strong>
+                <strong id="level-display"><span id="level-number">01</span><span> / 01</span></strong>
               </div>
             </div>
             <button class="exit-button" id="exit-game-button" type="button">
@@ -166,6 +166,34 @@
           <button class="button button-primary restart-button" id="restart-button" type="button">
             <span>Restart</span>
             <span class="button-arrow" aria-hidden="true">↻</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="level-complete-screen" id="level-complete-screen" aria-labelledby="level-complete-title" hidden>
+        <div class="game-over-card level-complete-card">
+          <p class="eyebrow"><span aria-hidden="true"></span> SEQUENCE COMPLETE <span class="eyebrow-divider">/</span> LEVEL 1</p>
+          <div class="level-complete-icon" aria-hidden="true">✓</div>
+          <h2 id="level-complete-title">Level 1<br>Complete<span>.</span></h2>
+          <p class="game-over-copy">All three starter ciphers solved. Every vault file is now unlocked.</p>
+          <div class="game-over-score">
+            <span>FINAL SCORE</span>
+            <strong id="level-complete-score">030</strong>
+          </div>
+          <button class="button button-primary restart-button" id="proceed-to-level-two" type="button">
+            <span>Proceed to Level 2</span>
+            <span class="button-arrow" aria-hidden="true">↗</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="level-two-screen" id="level-two-screen" aria-labelledby="level-two-title" hidden>
+        <div class="game-over-card level-two-card">
+          <p class="eyebrow"><span aria-hidden="true"></span> NEXT STAGE <span class="eyebrow-divider">/</span> LEVEL 2</p>
+          <h2 id="level-two-title">Resource protocol<span>.</span></h2>
+          <p class="game-over-copy">Level 1 is complete. The next stage will introduce new puzzles and limited resources.</p>
+          <button class="button button-secondary restart-button" id="back-to-level-complete" type="button">
+            <span aria-hidden="true">←</span> Back to Level 1 results
           </button>
         </div>
       </section>

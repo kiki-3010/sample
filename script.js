@@ -188,7 +188,6 @@
   const answerFeedback = document.getElementById("answer-feedback");
   const scoreDisplay = document.getElementById("score-display");
   const timerDisplay = document.getElementById("timer-display");
-  const levelNumber = document.getElementById("level-number");
   const puzzleIndex = document.getElementById("puzzle-index");
   const encryptedText = document.getElementById("encrypted-text");
   const shiftValue = document.getElementById("shift-value");
@@ -208,6 +207,10 @@
   const gameOverScreen = document.getElementById("game-over-screen");
   const gameOverScore = document.getElementById("game-over-score");
   const restartButton = document.getElementById("restart-button");
+  const levelCompleteScreen = document.getElementById("level-complete-screen");
+  const levelCompleteScore = document.getElementById("level-complete-score");
+  const levelTwoScreen = document.getElementById("level-two-screen");
+  const proceedToLevelTwoButton = document.getElementById("proceed-to-level-two");
   let currentPuzzle = 0;
   let score = 0;
   let toastTimeout = 0;
@@ -219,12 +222,11 @@
     const puzzle = puzzles[currentPuzzle];
     const sequence = String(currentPuzzle + 1).padStart(2, "0");
     puzzleIndex.textContent = sequence;
-    levelNumber.textContent = sequence;
     encryptedText.textContent = puzzle.encrypted;
     shiftValue.textContent = `SHIFT +${puzzle.shift}`;
     shiftDescription.textContent = `${puzzle.shift} ${puzzle.shift === 1 ? "place" : "places"} forward.`;
     puzzleTitle.textContent = "Intercepted message";
-    panelDescription.textContent = "The archive sent a message in a simple substitution cipher. Decrypt it to reveal the file key.";
+    panelDescription.textContent = "Starter guide: each Caesar cipher shifts letters forward by the value shown. Move them back by the same amount to decrypt.";
     panelKicker.textContent = "INCOMING TRANSMISSION";
     answerInput.value = "";
     answerInput.disabled = false;
@@ -315,6 +317,10 @@
     submitButton.disabled = true;
     answerFeedback.dataset.state = "success";
     answerFeedback.textContent = `Vault unlocked! Final score: ${score} points.`;
+    levelCompleteScore.textContent = String(score).padStart(3, "0");
+    gameInterface.hidden = true;
+    levelCompleteScreen.hidden = false;
+    proceedToLevelTwoButton.focus();
   }
 
   function resetGame() {
@@ -330,6 +336,8 @@
     scoreDisplay.textContent = "000";
     gameOverScore.textContent = "000";
     gameOverScreen.hidden = true;
+    levelCompleteScreen.hidden = true;
+    levelTwoScreen.hidden = true;
     vaultStatus.textContent = "LOCKED";
     lockStatus.classList.remove("is-unlocked");
     for (let index = 0; index < puzzles.length; index += 1) {
@@ -360,6 +368,18 @@
 
   restartButton.addEventListener("click", () => {
     startGame();
+  });
+
+  proceedToLevelTwoButton.addEventListener("click", () => {
+    levelCompleteScreen.hidden = true;
+    levelTwoScreen.hidden = false;
+    document.getElementById("back-to-level-complete").focus();
+  });
+
+  document.getElementById("back-to-level-complete").addEventListener("click", () => {
+    levelTwoScreen.hidden = true;
+    levelCompleteScreen.hidden = false;
+    proceedToLevelTwoButton.focus();
   });
 
   document.getElementById("exit-game-button").addEventListener("click", () => {

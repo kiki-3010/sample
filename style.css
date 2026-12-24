@@ -421,6 +421,20 @@ p {
   backdrop-filter: blur(12px);
 }
 
+.level-complete-screen,
+.level-two-screen {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background:
+    radial-gradient(ellipse at 50% 40%, rgba(35, 91, 78, 0.24), transparent 58%),
+    rgba(4, 11, 15, 0.9);
+  backdrop-filter: blur(12px);
+}
+
 .game-over-card {
   width: min(440px, 100%);
   padding: clamp(26px, 6vw, 46px);
@@ -458,6 +472,20 @@ p {
 
 .game-over-card h2 span {
   color: var(--mint);
+}
+
+.level-complete-icon {
+  display: grid;
+  width: 58px;
+  height: 58px;
+  place-items: center;
+  margin: 0 auto 17px;
+  border: 1px solid rgba(120, 243, 205, 0.35);
+  border-radius: 17px;
+  background: rgba(120, 243, 205, 0.09);
+  color: var(--mint);
+  font-size: 26px;
+  box-shadow: 0 0 24px rgba(120, 243, 205, 0.1);
 }
 
 .game-over-copy {
