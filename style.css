@@ -69,6 +69,17 @@ body {
     linear-gradient(0deg, rgba(6, 14, 19, 0.72), transparent 22%, transparent 76%, rgba(6, 14, 19, 0.46));
 }
 
+.welcome-screen:not([hidden]),
+.instructions-screen:not([hidden]),
+.game-interface:not([hidden]),
+.game-over-screen:not([hidden]),
+.level-complete-screen:not([hidden]),
+.level-two-screen:not([hidden]),
+.level-two-game-screen:not([hidden]),
+.level-two-complete-screen:not([hidden]) {
+  animation: screen-enter 300ms ease-out both;
+}
+
 .topbar,
 .footer-bar {
   position: absolute;
@@ -627,6 +638,10 @@ p {
 .switch-control:disabled {
   opacity: 0.48;
   cursor: not-allowed;
+}
+
+.switch-control.switch-activating {
+  animation: switch-activation 420ms ease-out;
 }
 
 .switch-copy {
@@ -1190,6 +1205,14 @@ p {
   color: var(--mint);
 }
 
+.form-feedback.feedback-failure {
+  animation: puzzle-failure 260ms ease-out;
+}
+
+.form-feedback.feedback-success {
+  animation: puzzle-success 420ms ease-out;
+}
+
 .answer-row input:disabled {
   opacity: 0.6;
   cursor: not-allowed;
@@ -1284,6 +1307,7 @@ p {
   border-radius: 50%;
   background: radial-gradient(circle at 34% 30%, #243b3d, #122328 70%);
   box-shadow: 0 0 45px rgba(59, 201, 158, 0.14), inset 0 0 0 7px rgba(120, 243, 205, 0.035), inset 0 0 0 9px rgba(168, 220, 205, 0.12);
+  animation: vault-glow 4.2s ease-in-out infinite;
 }
 
 .vault-bolts i {
@@ -1340,6 +1364,10 @@ p {
   background: rgba(49, 153, 120, 0.12);
   box-shadow: 0 0 20px rgba(89, 231, 179, 0.11), inset 0 0 16px rgba(89, 231, 179, 0.06);
   animation: file-unlock 620ms ease-out both;
+}
+
+.file-row[data-state="locked"] {
+  animation: file-lock 300ms ease-out;
 }
 
 .file-mark {
@@ -1482,6 +1510,38 @@ p {
 
 @keyframes orbit-turn {
   to { transform: rotate(360deg); }
+}
+
+@keyframes screen-enter {
+  from { opacity: 0; translate: 0 8px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@keyframes vault-glow {
+  0%, 100% { box-shadow: 0 0 36px rgba(59, 201, 158, 0.14), inset 0 0 0 7px rgba(120, 243, 205, 0.035), inset 0 0 0 9px rgba(168, 220, 205, 0.12); }
+  50% { box-shadow: 0 0 58px rgba(59, 201, 158, 0.26), inset 0 0 0 7px rgba(120, 243, 205, 0.07), inset 0 0 0 9px rgba(168, 220, 205, 0.18); }
+}
+
+@keyframes switch-activation {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 0 rgba(179, 147, 255, 0); }
+  42% { transform: scale(1.025); box-shadow: 0 0 20px rgba(179, 147, 255, 0.28); }
+}
+
+@keyframes puzzle-failure {
+  0%, 100% { translate: 0 0; }
+  25% { translate: -4px 0; }
+  75% { translate: 4px 0; }
+}
+
+@keyframes puzzle-success {
+  0% { opacity: 0.55; translate: 0 4px; }
+  65% { opacity: 1; translate: 0 -1px; }
+  100% { opacity: 1; translate: 0 0; }
+}
+
+@keyframes file-lock {
+  0% { transform: scale(0.985); filter: brightness(1.5); }
+  100% { transform: scale(1); filter: brightness(1); }
 }
 
 @keyframes file-unlock {
@@ -1714,5 +1774,6 @@ p {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
   }
 }

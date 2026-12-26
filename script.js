@@ -6,22 +6,26 @@
   const DESIGN_WIDTH = 1440;
   const DESIGN_HEIGHT = 900;
   const accent = "#68f0c2";
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   let width = 0;
   let height = 0;
   let scale = 1;
   let offsetX = 0;
   let offsetY = 0;
   let animationFrame = 0;
+  let previousFrameTime = 0;
 
   const particles = Array.from({ length: 42 }, (_, index) => ({
     x: ((index * 173 + 61) % DESIGN_WIDTH),
     y: ((index * 257 + 89) % DESIGN_HEIGHT),
     radius: 0.8 + (index % 4) * 0.45,
     phase: index * 0.71,
+    speedX: 0.004 + (index % 3) * 0.002,
+    speedY: 0.006 + (index % 4) * 0.002,
   }));
 
   function resizeCanvas() {
-    const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+    const pixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
     width = window.innerWidth;
     height = window.innerHeight;
     canvas.width = Math.round(width * pixelRatio);
@@ -33,7 +37,7 @@
     offsetY = (height - DESIGN_HEIGHT * scale) / 2;
   }
 
-  function drawBackground(time) {
+  function drawBackground(time, delta) {
     const background = context.createLinearGradient(0, 0, DESIGN_WIDTH, DESIGN_HEIGHT);
     background.addColorStop(0, "#0b1920");
     background.addColorStop(0.52, "#091318");
@@ -49,20 +53,29 @@
 
     context.strokeStyle = "rgba(139, 192, 183, 0.055)";
     context.lineWidth = 1;
+    context.beginPath();
     for (let x = 0; x <= DESIGN_WIDTH; x += 48) {
-      context.beginPath();
       context.moveTo(x, 0);
       context.lineTo(x, DESIGN_HEIGHT);
-      context.stroke();
     }
     for (let y = 0; y <= DESIGN_HEIGHT; y += 48) {
-      context.beginPath();
       context.moveTo(0, y);
       context.lineTo(DESIGN_WIDTH, y);
+    }
+    context.stroke();
+
+    context.strokeStyle = "rgba(112, 222, 207, 0.045)";
+    for (let index = 0; index < 3; index += 1) {
+      const scanY = (time * 0.012 + index * 300) % DESIGN_HEIGHT;
+      context.beginPath();
+      context.moveTo(0, scanY);
+      context.lineTo(DESIGN_WIDTH, scanY);
       context.stroke();
     }
 
     particles.forEach((particle) => {
+      particle.x = (particle.x + particle.speedX * delta) % DESIGN_WIDTH;
+      particle.y = (particle.y + particle.speedY * delta) % DESIGN_HEIGHT;
       const shimmer = 0.25 + (Math.sin(time * 0.0007 + particle.phase) + 1) * 0.22;
       context.fillStyle = `rgba(104, 240, 194, ${shimmer})`;
       context.beginPath();
@@ -164,15 +177,75 @@
     context.restore();
   }
 
+  function drawPlayer(time) {
+    const centerX = width / height > 1 ? 980 : 720;
+    const angle = time * 0.00016 - 1.2;
+    const x = centerX + Math.cos(angle) * 188;
+    const y = 430 + Math.sin(angle) * 188;
+
+    context.save();
+    context.translate(x, y);
+    context.rotate(angle + Math.PI / 2);
+    context.shadowColor = accent;
+    context.shadowBlur = 10;
+    context.strokeStyle = "rgba(120, 243, 205, 0.72)";
+    context.lineWidth = 1.5;
+    context.beginPath();
+    context.moveTo(-20, 0);
+    context.lineTo(-7, 0);
+    context.stroke();
+    context.fillStyle = "#102923";
+    context.beginPath();
+    context.moveTo(0, -7);
+    context.lineTo(7, 0);
+    context.lineTo(0, 7);
+    context.lineTo(-7, 0);
+    context.closePath();
+    context.fill();
+    context.stroke();
+    context.shadowBlur = 0;
+    context.fillStyle = accent;
+    context.beginPath();
+    context.arc(0, 0, 2, 0, Math.PI * 2);
+    context.fill();
+    context.restore();
+  }
+
   function drawFrame(time) {
+    const delta = previousFrameTime === 0 ? 16 : Math.min(time - previousFrameTime, 40);
+    previousFrameTime = time;
     context.clearRect(0, 0, width, height);
     context.save();
     context.translate(offsetX, offsetY);
     context.scale(scale, scale);
-    drawBackground(time);
+    drawBackground(time, delta);
     drawVault(time);
+    drawPlayer(time);
     context.restore();
-    animationFrame = window.requestAnimationFrame(drawFrame);
+    if (!reducedMotion.matches && !document.hidden) {
+      animationFrame = window.requestAnimationFrame(drawFrame);
+    } else {
+      animationFrame = 0;
+    }
+  }
+
+  function stopCanvasAnimation() {
+    if (animationFrame) {
+      window.cancelAnimationFrame(animationFrame);
+      animationFrame = 0;
+    }
+    previousFrameTime = 0;
+  }
+
+  function startCanvasAnimation() {
+    if (document.hidden) {
+      return;
+    }
+    if (reducedMotion.matches) {
+      drawFrame(0);
+    } else if (!animationFrame) {
+      animationFrame = window.requestAnimationFrame(drawFrame);
+    }
   }
 
   const welcomeScreen = document.getElementById("welcome-screen");
@@ -433,6 +506,18 @@
     button.querySelector(".switch-state-label").textContent = enabled ? "ON" : "OFF";
   }
 
+  function playSwitchEffect(button) {
+    button.classList.remove("switch-activating");
+    void button.offsetWidth;
+    button.classList.add("switch-activating");
+  }
+
+  function playFeedbackEffect(feedback, outcome) {
+    feedback.classList.remove("feedback-success", "feedback-failure");
+    void feedback.offsetWidth;
+    feedback.classList.add(`feedback-${outcome}`);
+  }
+
   function toggleLevelTwoSwitch(name) {
     if (gameEnded || levelTwoEnergy === 0) {
       return;
@@ -446,16 +531,19 @@
       enabled = powerOn;
       label = "Power Switch";
       setSwitchState(powerSwitch, powerOn);
+      playSwitchEffect(powerSwitch);
     } else if (name === "security") {
       securityOn = !securityOn;
       enabled = securityOn;
       label = "Security Switch";
       setSwitchState(securitySwitch, securityOn);
+      playSwitchEffect(securitySwitch);
     } else {
       networkOn = !networkOn;
       enabled = networkOn;
       label = "Network Switch";
       setSwitchState(networkSwitch, networkOn);
+      playSwitchEffect(networkSwitch);
     }
     updateLevelTwoResources();
     levelTwoAnswerFeedback.dataset.state = "info";
@@ -520,6 +608,7 @@
     if (!submittedAnswer) {
       levelTwoAnswerInput.setAttribute("aria-invalid", "true");
       levelTwoAnswerFeedback.dataset.state = "error";
+      playFeedbackEffect(levelTwoAnswerFeedback, "failure");
       levelTwoAnswerFeedback.textContent = "Enter the decrypted message before submitting.";
       levelTwoAnswerInput.focus();
       return;
@@ -529,6 +618,7 @@
     if (submittedAnswer !== puzzle.answer) {
       levelTwoAnswerInput.setAttribute("aria-invalid", "true");
       levelTwoAnswerFeedback.dataset.state = "error";
+      playFeedbackEffect(levelTwoAnswerFeedback, "failure");
       levelTwoAnswerFeedback.textContent = "That message is not correct. Check the shift value and try again.";
       return;
     }
@@ -536,6 +626,7 @@
     if (powerOn !== puzzle.switches.power || securityOn !== puzzle.switches.security || networkOn !== puzzle.switches.network) {
       levelTwoAnswerInput.removeAttribute("aria-invalid");
       levelTwoAnswerFeedback.dataset.state = "error";
+      playFeedbackEffect(levelTwoAnswerFeedback, "failure");
       if (levelTwoEnergy === 0) {
         levelTwoAnswerFeedback.textContent = "Correct message, but the switches do not match. Energy is depleted; restart Level 2.";
       } else {
@@ -559,6 +650,7 @@
 
     showLevelTwoPuzzle();
     levelTwoAnswerFeedback.dataset.state = "success";
+    playFeedbackEffect(levelTwoAnswerFeedback, "success");
     levelTwoAnswerFeedback.textContent = `${puzzle.file} unlocked. Next cipher ready.`;
     levelTwoAnswerInput.focus();
   }
@@ -675,6 +767,7 @@
     if (!submittedAnswer) {
       answerInput.setAttribute("aria-invalid", "true");
       answerFeedback.dataset.state = "error";
+      playFeedbackEffect(answerFeedback, "failure");
       answerFeedback.textContent = "Enter an answer before submitting.";
       answerInput.focus();
       return;
@@ -684,6 +777,7 @@
     if (submittedAnswer !== correctAnswer) {
       answerInput.setAttribute("aria-invalid", "true");
       answerFeedback.dataset.state = "error";
+      playFeedbackEffect(answerFeedback, "failure");
       answerFeedback.textContent = "Not quite. Check the shift value and try again.";
       return;
     }
@@ -703,6 +797,7 @@
 
     showPuzzle();
     answerFeedback.dataset.state = "success";
+    playFeedbackEffect(answerFeedback, "success");
     answerFeedback.textContent = `Correct! ${puzzles[solvedPuzzle].file} unlocked. Next puzzle is ready.`;
     answerInput.focus();
   });
@@ -733,12 +828,32 @@
     document.getElementById("instructions-button").focus();
   });
 
+  [powerSwitch, securitySwitch, networkSwitch].forEach((button) => {
+    button.addEventListener("animationend", (event) => {
+      if (event.animationName === "switch-activation") {
+        button.classList.remove("switch-activating");
+      }
+    });
+  });
+
   window.addEventListener("resize", resizeCanvas);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      stopCanvasAnimation();
+    } else {
+      startCanvasAnimation();
+    }
+  });
+  reducedMotion.addEventListener("change", () => {
+    stopCanvasAnimation();
+    startCanvasAnimation();
+  });
+  window.addEventListener("pageshow", startCanvasAnimation);
   resizeCanvas();
-  animationFrame = window.requestAnimationFrame(drawFrame);
+  startCanvasAnimation();
 
   window.addEventListener("pagehide", () => {
-    window.cancelAnimationFrame(animationFrame);
+    stopCanvasAnimation();
     stopTimer();
     if (toastTimeout) {
       window.clearTimeout(toastTimeout);
