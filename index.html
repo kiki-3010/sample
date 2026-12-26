@@ -191,11 +191,11 @@
         <div class="game-over-card level-two-card">
           <p class="eyebrow"><span aria-hidden="true"></span> STAGE BRIEFING <span class="eyebrow-divider">/</span> LEVEL 2</p>
           <h2 id="level-two-title">The Signal Lab<span>.</span></h2>
-          <p class="game-over-copy">Solve tougher Vigenère ciphers while routing each decoded file through the correct environmental switches. Every switch flip uses one of your seven power cells; six are needed for the planned route, so conserve the spare.</p>
+          <p class="game-over-copy">Solve tougher Vigenère ciphers while routing each decoded file through the correct environmental switches. Every switch flip consumes one energy unit, and the planned route uses all five. Avoid unnecessary flips.</p>
           <div class="briefing-meta">
             <span>3 VIGENÈRE CIPHERS</span>
             <span>3 ENVIRONMENT SWITCHES</span>
-            <span>7 POWER CELLS · 1 SPARE</span>
+            <span>5 ENERGY UNITS</span>
             <span>3 MINUTES</span>
           </div>
           <button class="button button-primary restart-button" id="begin-level-two" type="button">
@@ -265,7 +265,7 @@
             <div class="environment-heading">
               <span class="panel-kicker">ENVIRONMENTAL CONTROL</span>
               <h3 id="environment-title">Switch matrix</h3>
-              <p>Each switch flip consumes one power cell.</p>
+              <p>Each switch flip consumes one energy unit.</p>
             </div>
             <div class="environment-switches">
               <button class="switch-control" id="power-switch" type="button" aria-pressed="false">
@@ -286,11 +286,11 @@
               <strong>Power ON <i>·</i> Security OFF <i>·</i> Network ON</strong>
             </div>
             <div class="resource-meter">
-              <div class="resource-label"><span>POWER CELLS</span><strong><span id="resource-count">07</span> / 07</strong></div>
-              <div class="resource-pips" aria-label="7 of 7 power cells remaining">
-                <span data-available="true"></span><span data-available="true"></span><span data-available="true"></span><span data-available="true"></span><span data-available="true"></span><span data-available="true"></span><span data-available="true"></span>
+              <div class="resource-label"><span>ENERGY UNITS</span><strong><span id="resource-count">05</span> / 05</strong></div>
+              <div class="resource-pips" aria-label="5 of 5 energy units remaining">
+                <span data-available="true"></span><span data-available="true"></span><span data-available="true"></span><span data-available="true"></span><span data-available="true"></span>
               </div>
-              <p id="resource-feedback" aria-live="polite">You have one spare switch charge. Choose each flip carefully.</p>
+              <p id="resource-feedback" aria-live="polite">5 energy units available. Choose each flip carefully.</p>
             </div>
             <div class="level-two-progress">
               <span>FILES ROUTED <strong id="level-two-progress-count">0 / 3</strong></span>
@@ -310,7 +310,7 @@
           <p class="eyebrow"><span aria-hidden="true"></span> SIGNAL LAB CLEARED <span class="eyebrow-divider">/</span> LEVEL 2</p>
           <div class="level-complete-icon" aria-hidden="true">✓</div>
           <h2 id="level-two-complete-title">Level 2<br>Complete<span>.</span></h2>
-          <p class="game-over-copy">All three signals routed. You balanced the switches and preserved your power cells.</p>
+          <p class="game-over-copy">All three signals routed within the five-unit energy limit.</p>
           <div class="game-over-score">
             <span>FINAL SCORE</span>
             <strong id="level-two-final-score">090</strong>

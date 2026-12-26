@@ -218,7 +218,7 @@
   const levelTwoPuzzles = [
     { encrypted: "LXFOPV EF RNHR", key: "LEMON", answer: "ATTACK AT DAWN", switches: { power: true, security: false, network: true } },
     { encrypted: "RIJVS UYVJN", key: "KEY", answer: "HELLO WORLD", switches: { power: true, security: true, network: true } },
-    { encrypted: "XOXPV", key: "CODE", answer: "VAULT", switches: { power: false, security: false, network: false } },
+    { encrypted: "XOXPV", key: "CODE", answer: "VAULT", switches: { power: false, security: true, network: false } },
   ];
   const levelTwoPuzzleIndex = document.getElementById("level-two-puzzle-index");
   const levelTwoCipher = document.getElementById("level-two-cipher");
@@ -250,8 +250,8 @@
   let timerInterval = null;
   let gameEnded = false;
   let activeLevel = 1;
-  const maxLevelTwoCharges = 7;
-  let levelTwoCharges = maxLevelTwoCharges;
+  const maxLevelTwoEnergy = 5;
+  let levelTwoEnergy = maxLevelTwoEnergy;
   let powerOn = false;
   let securityOn = false;
   let networkOn = false;
@@ -393,21 +393,26 @@
   }
 
   function updateLevelTwoResources() {
-    resourceCount.textContent = String(levelTwoCharges).padStart(2, "0");
+    resourceCount.textContent = String(levelTwoEnergy).padStart(2, "0");
     resourcePips.forEach((pip, index) => {
-      pip.dataset.available = String(index < levelTwoCharges);
+      pip.dataset.available = String(index < levelTwoEnergy);
     });
     document.querySelector(".resource-pips").setAttribute(
       "aria-label",
-      `${levelTwoCharges} of ${maxLevelTwoCharges} power cells remaining`,
+      `${levelTwoEnergy} of ${maxLevelTwoEnergy} energy units remaining`,
     );
-    powerSwitch.disabled = levelTwoCharges === 0;
-    securitySwitch.disabled = levelTwoCharges === 0;
-    networkSwitch.disabled = levelTwoCharges === 0;
-    if (levelTwoCharges === 0) {
-      resourceFeedback.textContent = "No power cells remain. Restart Level 2 to reset the switches.";
+    powerSwitch.disabled = levelTwoEnergy === 0;
+    securitySwitch.disabled = levelTwoEnergy === 0;
+    networkSwitch.disabled = levelTwoEnergy === 0;
+    if (levelTwoEnergy === 0) {
+      resourceFeedback.dataset.state = "empty";
+      resourceFeedback.textContent = "Energy depleted. Restart Level 2 to reset the switches.";
+    } else if (levelTwoEnergy <= 2) {
+      resourceFeedback.dataset.state = "low";
+      resourceFeedback.textContent = `Low energy: ${levelTwoEnergy} units left. Plan your remaining switch flips.`;
     } else {
-      resourceFeedback.textContent = `${levelTwoCharges} of ${maxLevelTwoCharges} power cells remain. Each switch flip costs one.`;
+      resourceFeedback.dataset.state = "normal";
+      resourceFeedback.textContent = `${levelTwoEnergy} of ${maxLevelTwoEnergy} energy units remain. Each switch flip costs one.`;
     }
   }
 
@@ -417,11 +422,11 @@
   }
 
   function toggleLevelTwoSwitch(name) {
-    if (gameEnded || levelTwoCharges === 0) {
+    if (gameEnded || levelTwoEnergy === 0) {
       return;
     }
 
-    levelTwoCharges -= 1;
+    levelTwoEnergy -= 1;
     let label;
     let enabled;
     if (name === "power") {
@@ -472,7 +477,7 @@
     activeLevel = 2;
     gameEnded = false;
     currentLevelTwoPuzzle = 0;
-    levelTwoCharges = maxLevelTwoCharges;
+    levelTwoEnergy = maxLevelTwoEnergy;
     powerOn = false;
     securityOn = false;
     networkOn = false;
@@ -519,8 +524,8 @@
     if (powerOn !== puzzle.switches.power || securityOn !== puzzle.switches.security || networkOn !== puzzle.switches.network) {
       levelTwoAnswerInput.removeAttribute("aria-invalid");
       levelTwoAnswerFeedback.dataset.state = "error";
-      if (levelTwoCharges === 0) {
-        levelTwoAnswerFeedback.textContent = "Correct message, but the switches do not match. No power cells remain; restart Level 2.";
+      if (levelTwoEnergy === 0) {
+        levelTwoAnswerFeedback.textContent = "Correct message, but the switches do not match. Energy is depleted; restart Level 2.";
       } else {
         levelTwoAnswerFeedback.textContent = `Correct message. Set Power ${puzzle.switches.power ? "ON" : "OFF"}, Security ${puzzle.switches.security ? "ON" : "OFF"}, and Network ${puzzle.switches.network ? "ON" : "OFF"} to route it.`;
       }
