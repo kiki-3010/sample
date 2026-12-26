@@ -23,9 +23,15 @@
             <span>SECURE SYSTEMS</span>
           </span>
         </div>
-        <div class="system-status">
-          <span class="status-light" aria-hidden="true"></span>
-          VAULT SYSTEMS ONLINE
+        <div class="topbar-actions">
+          <button class="sound-toggle" id="sound-toggle" type="button" aria-label="Sound" aria-pressed="true">
+            <span aria-hidden="true">♫</span>
+            <span id="sound-toggle-label">SOUND ON</span>
+          </button>
+          <div class="system-status">
+            <span class="status-light" aria-hidden="true"></span>
+            VAULT SYSTEMS ONLINE
+          </div>
         </div>
       </header>
 
@@ -342,6 +348,9 @@
       <div class="unlock-toast" id="unlock-toast" role="status" aria-live="polite" hidden>
         <span class="toast-check" aria-hidden="true">✓</span>
         <span class="toast-copy"><strong>FILE UNLOCKED</strong><span id="unlock-toast-file"></span></span>
+      </div>
+      <div class="action-notification" id="action-notification" role="status" aria-live="polite" hidden>
+        <span id="action-notification-message"></span>
       </div>
 
       <section class="instructions-screen" id="instructions-screen" aria-labelledby="instructions-title" hidden>

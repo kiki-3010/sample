@@ -278,6 +278,10 @@
   const submitButton = answerForm.querySelector('button[type="submit"]');
   const unlockToast = document.getElementById("unlock-toast");
   const unlockToastFile = document.getElementById("unlock-toast-file");
+  const soundToggle = document.getElementById("sound-toggle");
+  const soundToggleLabel = document.getElementById("sound-toggle-label");
+  const actionNotification = document.getElementById("action-notification");
+  const actionNotificationMessage = document.getElementById("action-notification-message");
   const gameOverScreen = document.getElementById("game-over-screen");
   const gameOverScore = document.getElementById("game-over-score");
   const restartButton = document.getElementById("restart-button");
@@ -329,6 +333,143 @@
   let powerOn = false;
   let securityOn = false;
   let networkOn = false;
+  const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
+  const soundPatterns = {
+    click: { notes: [740], interval: 0.045, volume: 0.025, waveform: "sine" },
+    correct: { notes: [523, 784], interval: 0.085, volume: 0.04, waveform: "sine" },
+    incorrect: { notes: [330, 220], interval: 0.105, volume: 0.035, waveform: "triangle" },
+    fileUnlock: { notes: [784, 988, 1318], interval: 0.075, volume: 0.04, waveform: "sine" },
+    switchActivation: { notes: [480, 720], interval: 0.055, volume: 0.03, waveform: "square" },
+    levelComplete: { notes: [523, 659, 784, 1046], interval: 0.095, volume: 0.045, waveform: "sine" },
+    gameOver: { notes: [392, 294, 220, 165], interval: 0.12, volume: 0.04, waveform: "triangle" },
+  };
+  let soundEnabled = true;
+  let audioContext = null;
+  let activeOscillator = null;
+  let activeGain = null;
+  let activeSoundEndTime = 0;
+  let audioResumePending = false;
+  let actionNotificationTimeout = 0;
+  const soundQueue = [];
+
+  function notifyAction(message) {
+    actionNotificationMessage.textContent = message;
+    actionNotification.hidden = false;
+    if (actionNotificationTimeout) {
+      window.clearTimeout(actionNotificationTimeout);
+    }
+    actionNotificationTimeout = window.setTimeout(() => {
+      actionNotification.hidden = true;
+      actionNotificationTimeout = 0;
+    }, 2600);
+  }
+
+  function updateSoundToggle() {
+    soundToggle.setAttribute("aria-pressed", String(soundEnabled));
+    soundToggleLabel.textContent = soundEnabled ? "SOUND ON" : "SOUND OFF";
+  }
+
+  function stopSoundPlayback() {
+    soundQueue.length = 0;
+    if (!activeOscillator) {
+      return;
+    }
+
+    const oscillator = activeOscillator;
+    const gain = activeGain;
+    const shouldStop = audioContext && audioContext.currentTime < activeSoundEndTime;
+    activeOscillator = null;
+    activeGain = null;
+    activeSoundEndTime = 0;
+    oscillator.onended = null;
+    if (shouldStop) {
+      oscillator.stop();
+    }
+    oscillator.disconnect();
+    if (gain) {
+      gain.disconnect();
+    }
+  }
+
+  function startQueuedSound() {
+    if (!soundEnabled || !audioContext || audioContext.state !== "running" || activeOscillator) {
+      return;
+    }
+
+    const pattern = soundPatterns[soundQueue.shift()];
+    if (!pattern) {
+      return;
+    }
+
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+    const startTime = audioContext.currentTime + 0.01;
+    const endTime = startTime + pattern.notes.length * pattern.interval;
+    oscillator.type = pattern.waveform;
+    oscillator.frequency.setValueAtTime(pattern.notes[0], startTime);
+    pattern.notes.slice(1).forEach((frequency, index) => {
+      oscillator.frequency.setTargetAtTime(frequency, startTime + (index + 1) * pattern.interval, 0.008);
+    });
+    gain.gain.setValueAtTime(0.0001, startTime);
+    gain.gain.exponentialRampToValueAtTime(pattern.volume, startTime + 0.008);
+    gain.gain.setValueAtTime(pattern.volume, endTime - 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, endTime + 0.025);
+    oscillator.connect(gain);
+    gain.connect(audioContext.destination);
+    activeOscillator = oscillator;
+    activeGain = gain;
+    activeSoundEndTime = endTime + 0.03;
+    oscillator.onended = () => {
+      if (activeOscillator !== oscillator) {
+        return;
+      }
+      oscillator.disconnect();
+      gain.disconnect();
+      activeOscillator = null;
+      activeGain = null;
+      activeSoundEndTime = 0;
+      startQueuedSound();
+    };
+    oscillator.start(startTime);
+    oscillator.stop(activeSoundEndTime);
+  }
+
+  function playSound(name, queueAfterCurrent = false) {
+    if (!soundEnabled || !AudioContextConstructor) {
+      return;
+    }
+    if (!audioContext) {
+      audioContext = new AudioContextConstructor();
+    }
+
+    if (queueAfterCurrent) {
+      if (soundQueue.length < 3) {
+        soundQueue.push(name);
+      }
+    } else {
+      stopSoundPlayback();
+      soundQueue.push(name);
+    }
+
+    if (audioContext.state === "running") {
+      startQueuedSound();
+    } else if (!audioResumePending) {
+      audioResumePending = true;
+      audioContext.resume().then(
+        () => {
+          audioResumePending = false;
+          startQueuedSound();
+        },
+        () => {
+          audioResumePending = false;
+          stopSoundPlayback();
+          soundEnabled = false;
+          updateSoundToggle();
+          notifyAction("Sound could not be enabled in this browser.");
+        },
+      );
+    }
+  }
 
   function showPuzzle() {
     const puzzle = puzzles[currentPuzzle];
@@ -386,6 +527,7 @@
       if (remainingSeconds === 0) {
         stopTimer();
         gameEnded = true;
+        playSound("gameOver");
         gameInterface.hidden = true;
         levelTwoGameScreen.hidden = true;
         gameOverScore.textContent = String(score).padStart(3, "0");
@@ -419,10 +561,12 @@
     document.getElementById(`file-state-${fileIndex + 1}`).textContent = "UNLOCKED";
 
     showUnlockToast(puzzles[fileIndex].file);
+    playSound("fileUnlock", true);
   }
 
   function finishGame() {
     gameEnded = true;
+    playSound("levelComplete", true);
     stopTimer();
     panelKicker.textContent = "SEQUENCE COMPLETE";
     puzzleTitle.textContent = "Vault access granted";
@@ -546,12 +690,15 @@
       playSwitchEffect(networkSwitch);
     }
     updateLevelTwoResources();
+    playSound("switchActivation");
     levelTwoAnswerFeedback.dataset.state = "info";
     levelTwoAnswerFeedback.textContent = `${label} is ${enabled ? "ON" : "OFF"}.`;
+    notifyAction(`${label} ${enabled ? "on" : "off"}. ${levelTwoEnergy} energy units remain.`);
   }
 
   function finishLevelTwo() {
     gameEnded = true;
+    playSound("levelComplete", true);
     stopTimer();
     levelTwoAnswerInput.disabled = true;
     levelTwoSubmitButton.disabled = true;
@@ -596,6 +743,7 @@
     showLevelTwoPuzzle();
     startTimer(180);
     levelTwoAnswerInput.focus();
+    notifyAction(isRestart ? "Level 2 restarted. Five energy units restored." : "Level 2 started. Five energy units available.");
   }
 
   function submitLevelTwoAnswer(event) {
@@ -609,6 +757,7 @@
       levelTwoAnswerInput.setAttribute("aria-invalid", "true");
       levelTwoAnswerFeedback.dataset.state = "error";
       playFeedbackEffect(levelTwoAnswerFeedback, "failure");
+      playSound("incorrect");
       levelTwoAnswerFeedback.textContent = "Enter the decrypted message before submitting.";
       levelTwoAnswerInput.focus();
       return;
@@ -619,6 +768,7 @@
       levelTwoAnswerInput.setAttribute("aria-invalid", "true");
       levelTwoAnswerFeedback.dataset.state = "error";
       playFeedbackEffect(levelTwoAnswerFeedback, "failure");
+      playSound("incorrect");
       levelTwoAnswerFeedback.textContent = "That message is not correct. Check the shift value and try again.";
       return;
     }
@@ -627,6 +777,7 @@
       levelTwoAnswerInput.removeAttribute("aria-invalid");
       levelTwoAnswerFeedback.dataset.state = "error";
       playFeedbackEffect(levelTwoAnswerFeedback, "failure");
+      playSound("incorrect");
       if (levelTwoEnergy === 0) {
         levelTwoAnswerFeedback.textContent = "Correct message, but the switches do not match. Energy is depleted; restart Level 2.";
       } else {
@@ -636,6 +787,8 @@
     }
 
     levelTwoAnswerInput.removeAttribute("aria-invalid");
+    playSound("correct");
+    playSound("fileUnlock", true);
     currentLevelTwoPuzzle += 1;
     showUnlockToast(puzzle.file);
     score += 20;
@@ -694,12 +847,37 @@
     gameInterface.hidden = false;
     answerInput.focus();
     startTimer(120);
+    notifyAction("Level 1 started.");
+  }
+
+  if (AudioContextConstructor) {
+    updateSoundToggle();
+  } else {
+    soundEnabled = false;
+    updateSoundToggle();
+    soundToggleLabel.textContent = "SOUND N/A";
+    soundToggle.disabled = true;
+    notifyAction("Sound effects are unavailable in this browser.");
   }
 
   showPuzzle();
 
   document.getElementById("start-button").addEventListener("click", () => {
     startGame();
+  });
+
+  soundToggle.addEventListener("click", () => {
+    if (!AudioContextConstructor) {
+      return;
+    }
+    soundEnabled = !soundEnabled;
+    updateSoundToggle();
+    if (soundEnabled) {
+      playSound("click");
+    } else {
+      stopSoundPlayback();
+    }
+    notifyAction(`Sound ${soundEnabled ? "on" : "off"}.`);
   });
 
   restartButton.addEventListener("click", () => {
@@ -715,6 +893,7 @@
     levelTwoScreen.hidden = false;
     gameShell.dataset.environment = "level-two";
     document.getElementById("back-to-level-complete").focus();
+    notifyAction("Level 2 briefing opened.");
   });
 
   beginLevelTwoButton.addEventListener("click", () => {
@@ -726,6 +905,7 @@
     levelCompleteScreen.hidden = false;
     gameShell.dataset.environment = "level-one";
     proceedToLevelTwoButton.focus();
+    notifyAction("Returned to Level 1 results.");
   });
 
   document.getElementById("exit-game-button").addEventListener("click", () => {
@@ -735,6 +915,7 @@
     welcomeScreen.hidden = false;
     gameShell.dataset.environment = "level-one";
     document.getElementById("start-button").focus();
+    notifyAction("Returned to welcome screen.");
   });
 
   document.getElementById("exit-level-two-button").addEventListener("click", () => {
@@ -744,6 +925,7 @@
     welcomeScreen.hidden = false;
     gameShell.dataset.environment = "level-one";
     document.getElementById("start-button").focus();
+    notifyAction("Returned to welcome screen.");
   });
 
   document.getElementById("restart-level-two").addEventListener("click", () => {
@@ -755,6 +937,7 @@
     welcomeScreen.hidden = false;
     gameShell.dataset.environment = "level-one";
     document.getElementById("start-button").focus();
+    notifyAction("Returned to welcome screen.");
   });
 
   answerForm.addEventListener("submit", (event) => {
@@ -768,6 +951,7 @@
       answerInput.setAttribute("aria-invalid", "true");
       answerFeedback.dataset.state = "error";
       playFeedbackEffect(answerFeedback, "failure");
+      playSound("incorrect");
       answerFeedback.textContent = "Enter an answer before submitting.";
       answerInput.focus();
       return;
@@ -778,11 +962,13 @@
       answerInput.setAttribute("aria-invalid", "true");
       answerFeedback.dataset.state = "error";
       playFeedbackEffect(answerFeedback, "failure");
+      playSound("incorrect");
       answerFeedback.textContent = "Not quite. Check the shift value and try again.";
       return;
     }
 
     answerInput.removeAttribute("aria-invalid");
+    playSound("correct");
     const solvedPuzzle = currentPuzzle;
     currentPuzzle += 1;
     score += 10;
@@ -820,12 +1006,14 @@
     welcomeScreen.hidden = true;
     instructionsScreen.hidden = false;
     document.getElementById("back-button").focus();
+    notifyAction("Instructions opened.");
   });
 
   document.getElementById("back-button").addEventListener("click", () => {
     instructionsScreen.hidden = true;
     welcomeScreen.hidden = false;
     document.getElementById("instructions-button").focus();
+    notifyAction("Welcome screen opened.");
   });
 
   [powerSwitch, securitySwitch, networkSwitch].forEach((button) => {
@@ -834,6 +1022,25 @@
         button.classList.remove("switch-activating");
       }
     });
+  });
+
+  const buttonsWithDedicatedSounds = new Set([
+    submitButton,
+    levelTwoSubmitButton,
+    powerSwitch,
+    securitySwitch,
+    networkSwitch,
+    soundToggle,
+  ]);
+  document.addEventListener("click", (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) {
+      return;
+    }
+    const button = target.closest("button");
+    if (button && !buttonsWithDedicatedSounds.has(button)) {
+      playSound("click");
+    }
   });
 
   window.addEventListener("resize", resizeCanvas);
@@ -858,5 +1065,9 @@
     if (toastTimeout) {
       window.clearTimeout(toastTimeout);
     }
+    if (actionNotificationTimeout) {
+      window.clearTimeout(actionNotificationTimeout);
+    }
+    stopSoundPlayback();
   });
 })();
