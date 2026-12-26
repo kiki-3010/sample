@@ -1856,6 +1856,26 @@ p {
   }
 }
 
+@media (max-height: 420px) {
+  .welcome-screen {
+    top: 68px;
+    bottom: 52px;
+    max-height: none;
+    overflow-y: auto;
+    transform: none;
+  }
+
+  .game-over-screen,
+  .level-complete-screen,
+  .level-two-screen,
+  .level-two-complete-screen {
+    align-content: start;
+    align-items: start;
+    padding-top: 68px;
+    padding-bottom: 52px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
