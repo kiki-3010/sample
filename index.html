@@ -9,7 +9,7 @@
     <script src="script.js" defer></script>
   </head>
   <body>
-    <main class="game-shell" data-environment="level-one">
+    <main class="game-shell" data-environment="level-one" data-game-state="welcome">
       <canvas id="game-canvas" aria-hidden="true">
         Your browser does not support HTML5 Canvas.
       </canvas>
@@ -76,7 +76,7 @@
               </div>
             </div>
             <button class="exit-button" id="exit-game-button" type="button">
-              <span aria-hidden="true">←</span> Exit to menu
+              <span aria-hidden="true">←</span> Main Menu
             </button>
           </div>
         </div>
@@ -170,9 +170,11 @@
             <strong id="game-over-score">000</strong>
           </div>
           <button class="button button-primary restart-button" id="restart-button" type="button">
-            <span>Restart</span>
+            <span>Restart Level</span>
             <span class="button-arrow" aria-hidden="true">↻</span>
           </button>
+          <button class="button button-secondary restart-button" id="restart-game-from-game-over" type="button">Restart Game</button>
+          <button class="button button-secondary restart-button" id="main-menu-from-game-over" type="button">Main Menu</button>
         </div>
       </section>
 
@@ -190,6 +192,9 @@
             <span>Proceed to Level 2</span>
             <span class="button-arrow" aria-hidden="true">↗</span>
           </button>
+          <button class="button button-secondary restart-button" id="restart-level-one-complete" type="button">Restart Level</button>
+          <button class="button button-secondary restart-button" id="restart-game-level-one-complete" type="button">Restart Game</button>
+          <button class="button button-secondary restart-button" id="main-menu-level-one-complete" type="button">Main Menu</button>
         </div>
       </section>
 
@@ -211,6 +216,7 @@
           <button class="button button-secondary restart-button" id="back-to-level-complete" type="button">
             <span aria-hidden="true">←</span> Back to Level 1 results
           </button>
+          <button class="button button-secondary restart-button" id="main-menu-level-two-briefing" type="button">Main Menu</button>
         </div>
       </section>
 
@@ -237,7 +243,7 @@
               </div>
             </div>
             <button class="exit-button" id="exit-level-two-button" type="button">
-              <span aria-hidden="true">←</span> Exit to menu
+              <span aria-hidden="true">←</span> Main Menu
             </button>
           </div>
         </div>
@@ -323,7 +329,7 @@
                 </div>
               </div>
             </div>
-            <button class="button button-secondary restart-level-two-button" id="restart-level-two" type="button">Restart Level 2</button>
+            <button class="button button-secondary restart-level-two-button" id="restart-level-two" type="button">Restart Level</button>
           </aside>
         </div>
       </section>
@@ -338,10 +344,9 @@
             <span>FINAL SCORE</span>
             <strong id="level-two-final-score">090</strong>
           </div>
-          <button class="button button-primary restart-button" id="return-to-menu" type="button">
-            <span>Return to welcome screen</span>
-            <span class="button-arrow" aria-hidden="true">↗</span>
-          </button>
+          <button class="button button-primary restart-button" id="restart-level-two-complete" type="button">Restart Level</button>
+          <button class="button button-secondary restart-button" id="restart-game-level-two-complete" type="button">Restart Game</button>
+          <button class="button button-secondary restart-button" id="main-menu-level-two-complete" type="button">Main Menu</button>
         </div>
       </section>
 

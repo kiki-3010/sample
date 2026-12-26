@@ -326,8 +326,28 @@
   let toastTimeout = 0;
   let remainingSeconds = 120;
   let timerInterval = null;
-  let gameEnded = false;
-  let activeLevel = 1;
+  const GAME_STATES = Object.freeze({
+    WELCOME: "welcome",
+    INSTRUCTIONS: "instructions",
+    PLAYING_LEVEL_ONE: "playing-level-one",
+    LEVEL_ONE_COMPLETED: "level-one-completed",
+    LEVEL_TWO_BRIEFING: "level-two-briefing",
+    PLAYING_LEVEL_TWO: "playing-level-two",
+    LEVEL_TWO_COMPLETED: "level-two-completed",
+    GAME_OVER: "game-over",
+  });
+  const GAME_TRANSITIONS = {
+    [GAME_STATES.WELCOME]: [GAME_STATES.INSTRUCTIONS, GAME_STATES.PLAYING_LEVEL_ONE],
+    [GAME_STATES.INSTRUCTIONS]: [GAME_STATES.WELCOME],
+    [GAME_STATES.PLAYING_LEVEL_ONE]: [GAME_STATES.LEVEL_ONE_COMPLETED, GAME_STATES.GAME_OVER, GAME_STATES.WELCOME],
+    [GAME_STATES.LEVEL_ONE_COMPLETED]: [GAME_STATES.LEVEL_TWO_BRIEFING, GAME_STATES.PLAYING_LEVEL_ONE, GAME_STATES.WELCOME],
+    [GAME_STATES.LEVEL_TWO_BRIEFING]: [GAME_STATES.PLAYING_LEVEL_TWO, GAME_STATES.LEVEL_ONE_COMPLETED, GAME_STATES.WELCOME],
+    [GAME_STATES.PLAYING_LEVEL_TWO]: [GAME_STATES.LEVEL_TWO_COMPLETED, GAME_STATES.GAME_OVER, GAME_STATES.PLAYING_LEVEL_TWO, GAME_STATES.WELCOME],
+    [GAME_STATES.LEVEL_TWO_COMPLETED]: [GAME_STATES.PLAYING_LEVEL_TWO, GAME_STATES.PLAYING_LEVEL_ONE, GAME_STATES.WELCOME],
+    [GAME_STATES.GAME_OVER]: [GAME_STATES.PLAYING_LEVEL_ONE, GAME_STATES.PLAYING_LEVEL_TWO, GAME_STATES.WELCOME],
+  };
+  let gameState = GAME_STATES.WELCOME;
+  let gameOverLevel = 1;
   const maxLevelTwoEnergy = 5;
   let levelTwoEnergy = maxLevelTwoEnergy;
   let powerOn = false;
@@ -351,6 +371,32 @@
   let audioResumePending = false;
   let actionNotificationTimeout = 0;
   const soundQueue = [];
+
+  function transitionTo(nextState) {
+    if (nextState !== gameState && !GAME_TRANSITIONS[gameState].includes(nextState)) {
+      throw new Error(`Invalid game state transition: ${gameState} -> ${nextState}`);
+    }
+    gameState = nextState;
+    gameShell.dataset.gameState = gameState;
+    welcomeScreen.hidden = gameState !== GAME_STATES.WELCOME;
+    instructionsScreen.hidden = gameState !== GAME_STATES.INSTRUCTIONS;
+    gameInterface.hidden = gameState !== GAME_STATES.PLAYING_LEVEL_ONE;
+    gameOverScreen.hidden = gameState !== GAME_STATES.GAME_OVER;
+    levelCompleteScreen.hidden = gameState !== GAME_STATES.LEVEL_ONE_COMPLETED;
+    levelTwoScreen.hidden = gameState !== GAME_STATES.LEVEL_TWO_BRIEFING;
+    levelTwoGameScreen.hidden = gameState !== GAME_STATES.PLAYING_LEVEL_TWO;
+    levelTwoCompleteScreen.hidden = gameState !== GAME_STATES.LEVEL_TWO_COMPLETED;
+
+    const isLevelTwoState = gameState === GAME_STATES.LEVEL_TWO_BRIEFING
+      || gameState === GAME_STATES.PLAYING_LEVEL_TWO
+      || gameState === GAME_STATES.LEVEL_TWO_COMPLETED
+      || (gameState === GAME_STATES.GAME_OVER && gameOverLevel === 2);
+    gameShell.dataset.environment = isLevelTwoState ? "level-two" : "level-one";
+  }
+
+  function isPlayingState(state) {
+    return state === GAME_STATES.PLAYING_LEVEL_ONE || state === GAME_STATES.PLAYING_LEVEL_TWO;
+  }
 
   function notifyAction(message) {
     actionNotificationMessage.textContent = message;
@@ -517,7 +563,7 @@
     remainingSeconds = duration;
     renderTimer();
     timerInterval = window.setInterval(() => {
-      if (gameEnded) {
+      if (!isPlayingState(gameState)) {
         stopTimer();
         return;
       }
@@ -526,12 +572,9 @@
       renderTimer();
       if (remainingSeconds === 0) {
         stopTimer();
-        gameEnded = true;
         playSound("gameOver");
-        gameInterface.hidden = true;
-        levelTwoGameScreen.hidden = true;
         gameOverScore.textContent = String(score).padStart(3, "0");
-        gameOverScreen.hidden = false;
+        transitionTo(GAME_STATES.GAME_OVER);
         unlockToast.hidden = true;
         restartButton.focus();
         if (toastTimeout) {
@@ -565,7 +608,6 @@
   }
 
   function finishGame() {
-    gameEnded = true;
     playSound("levelComplete", true);
     stopTimer();
     panelKicker.textContent = "SEQUENCE COMPLETE";
@@ -581,8 +623,7 @@
     answerFeedback.dataset.state = "success";
     answerFeedback.textContent = `Vault unlocked! Final score: ${score} points.`;
     levelCompleteScore.textContent = String(score).padStart(3, "0");
-    gameInterface.hidden = true;
-    levelCompleteScreen.hidden = false;
+    transitionTo(GAME_STATES.LEVEL_ONE_COMPLETED);
     proceedToLevelTwoButton.focus();
   }
 
@@ -663,7 +704,7 @@
   }
 
   function toggleLevelTwoSwitch(name) {
-    if (gameEnded || levelTwoEnergy === 0) {
+    if (gameState !== GAME_STATES.PLAYING_LEVEL_TWO || levelTwoEnergy === 0) {
       return;
     }
 
@@ -697,15 +738,13 @@
   }
 
   function finishLevelTwo() {
-    gameEnded = true;
     playSound("levelComplete", true);
     stopTimer();
     levelTwoAnswerInput.disabled = true;
     levelTwoSubmitButton.disabled = true;
-    levelTwoGameScreen.hidden = true;
     levelTwoFinalScore.textContent = String(score).padStart(3, "0");
-    levelTwoCompleteScreen.hidden = false;
-    document.getElementById("return-to-menu").focus();
+    transitionTo(GAME_STATES.LEVEL_TWO_COMPLETED);
+    document.getElementById("restart-level-two-complete").focus();
   }
 
   function startLevelTwo(isRestart = false) {
@@ -721,8 +760,7 @@
       levelTwoStartingScore = score;
     }
 
-    activeLevel = 2;
-    gameEnded = false;
+    gameOverLevel = 2;
     currentLevelTwoPuzzle = 0;
     levelTwoEnergy = maxLevelTwoEnergy;
     powerOn = false;
@@ -731,16 +769,10 @@
     setSwitchState(powerSwitch, powerOn);
     setSwitchState(securitySwitch, securityOn);
     setSwitchState(networkSwitch, networkOn);
-    gameShell.dataset.environment = "level-two";
-    gameInterface.hidden = true;
-    gameOverScreen.hidden = true;
-    levelCompleteScreen.hidden = true;
-    levelTwoScreen.hidden = true;
-    levelTwoCompleteScreen.hidden = true;
-    levelTwoGameScreen.hidden = false;
     scoreDisplay.textContent = String(score).padStart(3, "0");
     levelTwoScoreDisplay.textContent = String(score).padStart(3, "0");
     showLevelTwoPuzzle();
+    transitionTo(GAME_STATES.PLAYING_LEVEL_TWO);
     startTimer(180);
     levelTwoAnswerInput.focus();
     notifyAction(isRestart ? "Level 2 restarted. Five energy units restored." : "Level 2 started. Five energy units available.");
@@ -748,7 +780,7 @@
 
   function submitLevelTwoAnswer(event) {
     event.preventDefault();
-    if (gameEnded || currentLevelTwoPuzzle >= levelTwoPuzzles.length) {
+    if (gameState !== GAME_STATES.PLAYING_LEVEL_TWO || currentLevelTwoPuzzle >= levelTwoPuzzles.length) {
       return;
     }
 
@@ -815,18 +847,27 @@
       toastTimeout = 0;
     }
     unlockToast.hidden = true;
+    if (actionNotificationTimeout) {
+      window.clearTimeout(actionNotificationTimeout);
+      actionNotificationTimeout = 0;
+    }
+    actionNotification.hidden = true;
     currentPuzzle = 0;
-    activeLevel = 1;
+    currentLevelTwoPuzzle = 0;
     score = 0;
-    gameEnded = false;
-    gameShell.dataset.environment = "level-one";
+    levelTwoStartingScore = 0;
+    levelTwoEnergy = maxLevelTwoEnergy;
+    gameOverLevel = 1;
+    powerOn = false;
+    securityOn = false;
+    networkOn = false;
+    remainingSeconds = 120;
+    renderTimer();
     scoreDisplay.textContent = "000";
     gameOverScore.textContent = "000";
-    gameOverScreen.hidden = true;
-    levelCompleteScreen.hidden = true;
-    levelTwoScreen.hidden = true;
-    levelTwoGameScreen.hidden = true;
-    levelTwoCompleteScreen.hidden = true;
+    levelTwoScoreDisplay.textContent = "000";
+    levelCompleteScore.textContent = "000";
+    levelTwoFinalScore.textContent = "000";
     vaultStatus.textContent = "LOCKED";
     lockStatus.classList.remove("is-unlocked");
     for (let index = 0; index < puzzles.length; index += 1) {
@@ -837,17 +878,36 @@
       document.getElementById(`file-state-${fileNumber}`).textContent = "LOCKED";
     }
     updateVaultProgress(0);
+    setSwitchState(powerSwitch, powerOn);
+    setSwitchState(securitySwitch, securityOn);
+    setSwitchState(networkSwitch, networkOn);
     showPuzzle();
+    showLevelTwoPuzzle();
   }
 
   function startGame() {
     resetGame();
-    welcomeScreen.hidden = true;
-    gameOverScreen.hidden = true;
-    gameInterface.hidden = false;
+    gameOverLevel = 1;
+    transitionTo(GAME_STATES.PLAYING_LEVEL_ONE);
     answerInput.focus();
     startTimer(120);
     notifyAction("Level 1 started.");
+  }
+
+  function restartCurrentLevel() {
+    if (gameOverLevel === 2) {
+      startLevelTwo(true);
+    } else {
+      startGame();
+    }
+  }
+
+  function returnToMainMenu() {
+    stopTimer();
+    resetGame();
+    transitionTo(GAME_STATES.WELCOME);
+    document.getElementById("start-button").focus();
+    notifyAction("Returned to welcome screen.");
   }
 
   if (AudioContextConstructor) {
@@ -861,6 +921,7 @@
   }
 
   showPuzzle();
+  transitionTo(GAME_STATES.WELCOME);
 
   document.getElementById("start-button").addEventListener("click", () => {
     startGame();
@@ -881,17 +942,11 @@
   });
 
   restartButton.addEventListener("click", () => {
-    if (activeLevel === 2) {
-      startLevelTwo(true);
-    } else {
-      startGame();
-    }
+    restartCurrentLevel();
   });
 
   proceedToLevelTwoButton.addEventListener("click", () => {
-    levelCompleteScreen.hidden = true;
-    levelTwoScreen.hidden = false;
-    gameShell.dataset.environment = "level-two";
+    transitionTo(GAME_STATES.LEVEL_TWO_BRIEFING);
     document.getElementById("back-to-level-complete").focus();
     notifyAction("Level 2 briefing opened.");
   });
@@ -901,48 +956,37 @@
   });
 
   document.getElementById("back-to-level-complete").addEventListener("click", () => {
-    levelTwoScreen.hidden = true;
-    levelCompleteScreen.hidden = false;
-    gameShell.dataset.environment = "level-one";
+    transitionTo(GAME_STATES.LEVEL_ONE_COMPLETED);
     proceedToLevelTwoButton.focus();
     notifyAction("Returned to Level 1 results.");
   });
 
-  document.getElementById("exit-game-button").addEventListener("click", () => {
-    stopTimer();
-    gameEnded = true;
-    gameInterface.hidden = true;
-    welcomeScreen.hidden = false;
-    gameShell.dataset.environment = "level-one";
-    document.getElementById("start-button").focus();
-    notifyAction("Returned to welcome screen.");
-  });
-
-  document.getElementById("exit-level-two-button").addEventListener("click", () => {
-    stopTimer();
-    gameEnded = true;
-    levelTwoGameScreen.hidden = true;
-    welcomeScreen.hidden = false;
-    gameShell.dataset.environment = "level-one";
-    document.getElementById("start-button").focus();
-    notifyAction("Returned to welcome screen.");
+  [
+    "exit-game-button",
+    "exit-level-two-button",
+    "main-menu-from-game-over",
+    "main-menu-level-one-complete",
+    "main-menu-level-two-briefing",
+    "main-menu-level-two-complete",
+  ].forEach((id) => {
+    document.getElementById(id).addEventListener("click", returnToMainMenu);
   });
 
   document.getElementById("restart-level-two").addEventListener("click", () => {
     startLevelTwo(true);
   });
 
-  document.getElementById("return-to-menu").addEventListener("click", () => {
-    levelTwoCompleteScreen.hidden = true;
-    welcomeScreen.hidden = false;
-    gameShell.dataset.environment = "level-one";
-    document.getElementById("start-button").focus();
-    notifyAction("Returned to welcome screen.");
+  document.getElementById("restart-game-from-game-over").addEventListener("click", startGame);
+  document.getElementById("restart-level-one-complete").addEventListener("click", startGame);
+  document.getElementById("restart-game-level-one-complete").addEventListener("click", startGame);
+  document.getElementById("restart-level-two-complete").addEventListener("click", () => {
+    startLevelTwo(true);
   });
+  document.getElementById("restart-game-level-two-complete").addEventListener("click", startGame);
 
   answerForm.addEventListener("submit", (event) => {
     event.preventDefault();
-    if (gameEnded || currentPuzzle >= puzzles.length) {
+    if (gameState !== GAME_STATES.PLAYING_LEVEL_ONE || currentPuzzle >= puzzles.length) {
       return;
     }
 
@@ -1003,15 +1047,13 @@
   levelTwoAnswerForm.addEventListener("submit", submitLevelTwoAnswer);
 
   document.getElementById("instructions-button").addEventListener("click", () => {
-    welcomeScreen.hidden = true;
-    instructionsScreen.hidden = false;
+    transitionTo(GAME_STATES.INSTRUCTIONS);
     document.getElementById("back-button").focus();
     notifyAction("Instructions opened.");
   });
 
   document.getElementById("back-button").addEventListener("click", () => {
-    instructionsScreen.hidden = true;
-    welcomeScreen.hidden = false;
+    transitionTo(GAME_STATES.WELCOME);
     document.getElementById("instructions-button").focus();
     notifyAction("Welcome screen opened.");
   });

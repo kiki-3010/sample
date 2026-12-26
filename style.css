@@ -484,6 +484,7 @@ p {
   display: grid;
   place-items: center;
   padding: 24px;
+  overflow-y: auto;
   background:
     radial-gradient(ellipse at 50% 40%, rgba(35, 91, 78, 0.24), transparent 58%),
     rgba(4, 11, 15, 0.88);
@@ -498,6 +499,7 @@ p {
   display: grid;
   place-items: center;
   padding: 24px;
+  overflow-y: auto;
   background:
     radial-gradient(ellipse at 50% 40%, rgba(35, 91, 78, 0.24), transparent 58%),
     rgba(4, 11, 15, 0.9);
@@ -511,6 +513,7 @@ p {
   display: grid;
   place-items: center;
   padding: 24px;
+  overflow-y: auto;
   background:
     radial-gradient(ellipse at 50% 40%, rgba(73, 52, 124, 0.25), transparent 58%),
     rgba(7, 5, 15, 0.91);
@@ -885,6 +888,8 @@ p {
 
 .game-over-card {
   width: min(440px, 100%);
+  max-height: calc(100svh - 48px);
+  overflow-y: auto;
   padding: clamp(26px, 6vw, 46px);
   border: 1px solid rgba(120, 243, 205, 0.22);
   border-radius: 18px;
@@ -896,6 +901,10 @@ p {
 .game-over-card .eyebrow {
   justify-content: center;
   margin-bottom: 22px;
+}
+
+.game-over-card .button + .button {
+  margin-top: 8px;
 }
 
 .game-over-icon {
