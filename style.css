@@ -791,6 +791,23 @@ p {
   margin-top: 7px;
 }
 
+.level-two-files {
+  display: grid;
+  gap: 6px;
+  margin-top: 9px;
+}
+
+.level-two-files .file-row {
+  min-height: 34px;
+  padding: 4px 7px;
+}
+
+.level-two-files .file-mark {
+  width: 22px;
+  height: 22px;
+  flex-basis: 22px;
+}
+
 .restart-level-two-button {
   min-height: 38px;
   margin-top: 12px;

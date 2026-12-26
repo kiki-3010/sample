@@ -216,13 +216,13 @@
   const levelTwoGameScreen = document.getElementById("level-two-game-screen");
   const levelTwoCompleteScreen = document.getElementById("level-two-complete-screen");
   const levelTwoPuzzles = [
-    { encrypted: "LXFOPV EF RNHR", key: "LEMON", answer: "ATTACK AT DAWN", switches: { power: true, security: false, network: true } },
-    { encrypted: "RIJVS UYVJN", key: "KEY", answer: "HELLO WORLD", switches: { power: true, security: true, network: true } },
-    { encrypted: "XOXPV", key: "CODE", answer: "VAULT", switches: { power: false, security: true, network: false } },
+    { encrypted: "DWWDFN DW GDZQ", shift: 3, answer: "ATTACK AT DAWN", file: "SIGNAL_LOG.TXT", switches: { power: true, security: false, network: true } },
+    { encrypted: "MJQQT BTWQI", shift: 5, answer: "HELLO WORLD", file: "SECURITY_MAP.DAT", switches: { power: true, security: true, network: true } },
+    { encrypted: "ZEYPX", shift: 4, answer: "VAULT", file: "NETWORK_CORE.SYS", switches: { power: false, security: true, network: false } },
   ];
   const levelTwoPuzzleIndex = document.getElementById("level-two-puzzle-index");
   const levelTwoCipher = document.getElementById("level-two-cipher");
-  const levelTwoKey = document.getElementById("level-two-key");
+  const levelTwoShift = document.getElementById("level-two-shift");
   const levelTwoCipherHint = document.getElementById("level-two-cipher-hint");
   const levelTwoAnswerForm = document.getElementById("level-two-answer-form");
   const levelTwoAnswerInput = document.getElementById("level-two-answer-input");
@@ -233,6 +233,7 @@
   const levelTwoProgressSegments = document.querySelectorAll(".level-two-progress .progress-segment");
   const levelTwoProgressCount = document.getElementById("level-two-progress-count");
   const levelTwoProgress = document.querySelector(".level-two-progress .vault-progress");
+  const levelTwoFileRows = document.querySelectorAll(".level-two-files .file-row");
   const powerSwitch = document.getElementById("power-switch");
   const securitySwitch = document.getElementById("security-switch");
   const networkSwitch = document.getElementById("network-switch");
@@ -326,13 +327,8 @@
     }, 1000);
   }
 
-  function unlockFile(fileIndex) {
-    const fileRow = document.getElementById(`file-row-${fileIndex + 1}`);
-    fileRow.dataset.state = "unlocked";
-    fileRow.querySelector(".file-mark").textContent = "✓";
-    document.getElementById(`file-state-${fileIndex + 1}`).textContent = "UNLOCKED";
-
-    unlockToastFile.textContent = `${puzzles[fileIndex].file} is ready to access.`;
+  function showUnlockToast(file) {
+    unlockToastFile.textContent = `${file} is ready to access.`;
     unlockToast.hidden = false;
     if (toastTimeout) {
       window.clearTimeout(toastTimeout);
@@ -341,6 +337,15 @@
       unlockToast.hidden = true;
       toastTimeout = 0;
     }, 3200);
+  }
+
+  function unlockFile(fileIndex) {
+    const fileRow = document.getElementById(`file-row-${fileIndex + 1}`);
+    fileRow.dataset.state = "unlocked";
+    fileRow.querySelector(".file-mark").textContent = "✓";
+    document.getElementById(`file-state-${fileIndex + 1}`).textContent = "UNLOCKED";
+
+    showUnlockToast(puzzles[fileIndex].file);
   }
 
   function finishGame() {
@@ -368,8 +373,8 @@
     const puzzle = levelTwoPuzzles[currentLevelTwoPuzzle];
     levelTwoPuzzleIndex.textContent = String(currentLevelTwoPuzzle + 1).padStart(2, "0");
     levelTwoCipher.textContent = puzzle.encrypted;
-    levelTwoKey.textContent = puzzle.key;
-    levelTwoCipherHint.textContent = "Repeat the key across the letters (skip spaces) and subtract each key shift.";
+    levelTwoShift.textContent = `+${puzzle.shift}`;
+    levelTwoCipherHint.textContent = `Each letter was shifted ${puzzle.shift} ${puzzle.shift === 1 ? "place" : "places"} forward. Move each letter back by ${puzzle.shift}.`;
     switchTarget.textContent = `Power ${puzzle.switches.power ? "ON" : "OFF"} · Security ${puzzle.switches.security ? "ON" : "OFF"} · Network ${puzzle.switches.network ? "ON" : "OFF"}`;
     levelTwoAnswerInput.value = "";
     levelTwoAnswerInput.disabled = false;
@@ -385,10 +390,17 @@
     levelTwoProgressCount.textContent = `${currentLevelTwoPuzzle} / ${levelTwoPuzzles.length}`;
     levelTwoProgress.setAttribute(
       "aria-label",
-      `Level 2 progress: ${currentLevelTwoPuzzle} of ${levelTwoPuzzles.length} files routed`,
+      `Level 2 progress: ${currentLevelTwoPuzzle} of ${levelTwoPuzzles.length} files unlocked`,
     );
     levelTwoProgressSegments.forEach((segment, index) => {
       segment.dataset.unlocked = String(index < currentLevelTwoPuzzle);
+    });
+    levelTwoFileRows.forEach((row, index) => {
+      const unlocked = index < currentLevelTwoPuzzle;
+      row.dataset.state = unlocked ? "unlocked" : "locked";
+      row.querySelector(".level-two-file-name").textContent = levelTwoPuzzles[index].file;
+      row.querySelector(".file-mark").textContent = unlocked ? "✓" : "◈";
+      row.querySelector(".file-state").textContent = unlocked ? "UNLOCKED" : "LOCKED";
     });
   }
 
@@ -517,7 +529,7 @@
     if (submittedAnswer !== puzzle.answer) {
       levelTwoAnswerInput.setAttribute("aria-invalid", "true");
       levelTwoAnswerFeedback.dataset.state = "error";
-      levelTwoAnswerFeedback.textContent = "That message is not correct. Check the key and try again.";
+      levelTwoAnswerFeedback.textContent = "That message is not correct. Check the shift value and try again.";
       return;
     }
 
@@ -534,6 +546,7 @@
 
     levelTwoAnswerInput.removeAttribute("aria-invalid");
     currentLevelTwoPuzzle += 1;
+    showUnlockToast(puzzle.file);
     score += 20;
     scoreDisplay.textContent = String(score).padStart(3, "0");
     levelTwoScoreDisplay.textContent = String(score).padStart(3, "0");
@@ -546,7 +559,7 @@
 
     showLevelTwoPuzzle();
     levelTwoAnswerFeedback.dataset.state = "success";
-    levelTwoAnswerFeedback.textContent = "Correct! Signal routed. Next cipher ready.";
+    levelTwoAnswerFeedback.textContent = `${puzzle.file} unlocked. Next cipher ready.`;
     levelTwoAnswerInput.focus();
   }
 

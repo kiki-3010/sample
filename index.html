@@ -191,9 +191,9 @@
         <div class="game-over-card level-two-card">
           <p class="eyebrow"><span aria-hidden="true"></span> STAGE BRIEFING <span class="eyebrow-divider">/</span> LEVEL 2</p>
           <h2 id="level-two-title">The Signal Lab<span>.</span></h2>
-          <p class="game-over-copy">Solve tougher Vigenère ciphers while routing each decoded file through the correct environmental switches. Every switch flip consumes one energy unit, and the planned route uses all five. Avoid unnecessary flips.</p>
+          <p class="game-over-copy">Decrypt three Caesar ciphers and route each file through the required environmental switches. Every switch flip consumes one energy unit, and the planned route uses all five. Avoid unnecessary flips.</p>
           <div class="briefing-meta">
-            <span>3 VIGENÈRE CIPHERS</span>
+            <span>3 CAESAR CIPHERS</span>
             <span>3 ENVIRONMENT SWITCHES</span>
             <span>5 ENERGY UNITS</span>
             <span>3 MINUTES</span>
@@ -239,15 +239,15 @@
         <div class="level-two-layout">
           <section class="puzzle-panel level-two-puzzle" aria-labelledby="level-two-puzzle-title">
             <div class="panel-topline">
-              <span class="panel-kicker">POLYALPHABETIC TRANSMISSION</span>
-              <span class="cipher-tag">VIGENÈRE KEY <span>·</span> <span id="level-two-key">LEMON</span></span>
+              <span class="panel-kicker">CAESAR CIPHER TRANSMISSION</span>
+              <span class="cipher-tag">SHIFT <span>·</span> <span id="level-two-shift">+3</span></span>
             </div>
             <h3 id="level-two-puzzle-title">Encrypted signal</h3>
-            <p class="panel-description">Use the repeating keyword to decrypt the message. Letters and spaces are shown as transmitted.</p>
+            <p class="panel-description">Move each letter backward by the displayed shift value to decrypt the message.</p>
             <div class="cipher-message">
               <span class="cipher-label"><span aria-hidden="true"></span> ENCRYPTED MESSAGE</span>
-              <code id="level-two-cipher">LXFOPVEFRNHR</code>
-              <span class="cipher-hint" id="level-two-cipher-hint">Repeat the key above the message and subtract its letter shifts.</span>
+              <code id="level-two-cipher">DWWDFN DW GDZQ</code>
+              <span class="cipher-hint" id="level-two-cipher-hint">Each letter was shifted 3 places forward. Move each letter back by 3.</span>
             </div>
             <form class="answer-form" id="level-two-answer-form">
               <label for="level-two-answer-input">YOUR DECRYPTED ANSWER</label>
@@ -293,11 +293,28 @@
               <p id="resource-feedback" aria-live="polite">5 energy units available. Choose each flip carefully.</p>
             </div>
             <div class="level-two-progress">
-              <span>FILES ROUTED <strong id="level-two-progress-count">0 / 3</strong></span>
+              <span>FILES UNLOCKED <strong id="level-two-progress-count">0 / 3</strong></span>
               <div class="vault-progress" aria-label="Level 2 progress: 0 of 3 files routed">
                 <span class="progress-segment" data-unlocked="false"></span>
                 <span class="progress-segment" data-unlocked="false"></span>
                 <span class="progress-segment" data-unlocked="false"></span>
+              </div>
+              <div class="level-two-files" aria-label="Level 2 encrypted files">
+                <div class="file-row" id="level-two-file-1" data-state="locked">
+                  <span class="file-mark" aria-hidden="true">◈</span>
+                  <span class="file-details"><strong class="level-two-file-name"></strong><span>ENCRYPTED FILE</span></span>
+                  <span class="file-state">LOCKED</span>
+                </div>
+                <div class="file-row" id="level-two-file-2" data-state="locked">
+                  <span class="file-mark" aria-hidden="true">◈</span>
+                  <span class="file-details"><strong class="level-two-file-name"></strong><span>ENCRYPTED FILE</span></span>
+                  <span class="file-state">LOCKED</span>
+                </div>
+                <div class="file-row" id="level-two-file-3" data-state="locked">
+                  <span class="file-mark" aria-hidden="true">◈</span>
+                  <span class="file-details"><strong class="level-two-file-name"></strong><span>ENCRYPTED FILE</span></span>
+                  <span class="file-state">LOCKED</span>
+                </div>
               </div>
             </div>
             <button class="button button-secondary restart-level-two-button" id="restart-level-two" type="button">Restart Level 2</button>
@@ -310,7 +327,7 @@
           <p class="eyebrow"><span aria-hidden="true"></span> SIGNAL LAB CLEARED <span class="eyebrow-divider">/</span> LEVEL 2</p>
           <div class="level-complete-icon" aria-hidden="true">✓</div>
           <h2 id="level-two-complete-title">Level 2<br>Complete<span>.</span></h2>
-          <p class="game-over-copy">All three signals routed within the five-unit energy limit.</p>
+          <p class="game-over-copy">All three encrypted files unlocked within the five-unit energy limit.</p>
           <div class="game-over-score">
             <span>FINAL SCORE</span>
             <strong id="level-two-final-score">090</strong>
