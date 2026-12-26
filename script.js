@@ -232,6 +232,7 @@
   const levelTwoTimerDisplay = document.getElementById("level-two-timer-display");
   const levelTwoProgressSegments = document.querySelectorAll(".level-two-progress .progress-segment");
   const levelTwoProgressCount = document.getElementById("level-two-progress-count");
+  const levelTwoProgress = document.querySelector(".level-two-progress .vault-progress");
   const powerSwitch = document.getElementById("power-switch");
   const securitySwitch = document.getElementById("security-switch");
   const networkSwitch = document.getElementById("network-switch");
@@ -376,11 +377,19 @@
     levelTwoSubmitButton.disabled = false;
     levelTwoAnswerFeedback.dataset.state = "info";
     levelTwoAnswerFeedback.textContent = "Match the switch pattern, then enter the decrypted message.";
+    updateLevelTwoProgress();
+    updateLevelTwoResources();
+  }
+
+  function updateLevelTwoProgress() {
     levelTwoProgressCount.textContent = `${currentLevelTwoPuzzle} / ${levelTwoPuzzles.length}`;
+    levelTwoProgress.setAttribute(
+      "aria-label",
+      `Level 2 progress: ${currentLevelTwoPuzzle} of ${levelTwoPuzzles.length} files routed`,
+    );
     levelTwoProgressSegments.forEach((segment, index) => {
       segment.dataset.unlocked = String(index < currentLevelTwoPuzzle);
     });
-    updateLevelTwoResources();
   }
 
   function updateLevelTwoResources() {
@@ -523,10 +532,7 @@
     score += 20;
     scoreDisplay.textContent = String(score).padStart(3, "0");
     levelTwoScoreDisplay.textContent = String(score).padStart(3, "0");
-    levelTwoProgressCount.textContent = `${currentLevelTwoPuzzle} / ${levelTwoPuzzles.length}`;
-    levelTwoProgressSegments.forEach((segment, index) => {
-      segment.dataset.unlocked = String(index < currentLevelTwoPuzzle);
-    });
+    updateLevelTwoProgress();
 
     if (currentLevelTwoPuzzle === levelTwoPuzzles.length) {
       finishLevelTwo();
