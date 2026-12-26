@@ -3,10 +3,20 @@
 
   const canvas = document.getElementById("game-canvas");
   const context = canvas.getContext("2d");
+  const playerArenaCanvases = [...document.querySelectorAll(".player-arena-canvas")].map((arenaCanvas) => ({
+    canvas: arenaCanvas,
+    context: arenaCanvas.getContext("2d"),
+    width: 0,
+    height: 0,
+    pixelRatio: 0,
+  }));
   const DESIGN_WIDTH = 1440;
   const DESIGN_HEIGHT = 900;
   const accent = "#68f0c2";
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const player = { x: 0.14, y: 0.5, vx: 0, vy: 0 };
+  const movementKeys = new Set();
+  let movementTarget = null;
   let width = 0;
   let height = 0;
   let scale = 1;
@@ -35,6 +45,32 @@
     scale = Math.max(width / DESIGN_WIDTH, height / DESIGN_HEIGHT);
     offsetX = (width - DESIGN_WIDTH * scale) / 2;
     offsetY = (height - DESIGN_HEIGHT * scale) / 2;
+    resizePlayerArenas();
+  }
+
+  function resizePlayerArenas() {
+    const pixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
+    playerArenaCanvases.forEach((arena) => {
+      const { canvas: arenaCanvas, context: arenaContext } = arena;
+      const rect = arenaCanvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) {
+        arena.width = 0;
+        arena.height = 0;
+        return;
+      }
+      arena.width = rect.width;
+      arena.height = rect.height;
+      const canvasWidth = Math.round(rect.width * pixelRatio);
+      const canvasHeight = Math.round(rect.height * pixelRatio);
+      if (arenaCanvas.width !== canvasWidth
+        || arenaCanvas.height !== canvasHeight
+        || arena.pixelRatio !== pixelRatio) {
+        arenaCanvas.width = canvasWidth;
+        arenaCanvas.height = canvasHeight;
+        arenaContext.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+        arena.pixelRatio = pixelRatio;
+      }
+    });
   }
 
   function drawBackground(time, delta) {
@@ -211,6 +247,150 @@
     context.restore();
   }
 
+  function clearPlayerInput() {
+    movementKeys.clear();
+    movementTarget = null;
+    player.vx = 0;
+    player.vy = 0;
+  }
+
+  function resetPlayer() {
+    clearPlayerInput();
+    player.x = 0.14;
+    player.y = 0.5;
+  }
+
+  function playerCollidesWithVault(x, y, widthInArena, heightInArena, radius) {
+    const centerX = widthInArena / 2;
+    const centerY = heightInArena / 2;
+    const vaultRadius = Math.min(heightInArena * 0.29, widthInArena * 0.08);
+    return Math.hypot(x - centerX, y - centerY) < vaultRadius + radius;
+  }
+
+  function updatePlayer(widthInArena, heightInArena, delta) {
+    if (!isPlayingState(gameState)) {
+      return;
+    }
+
+    const radius = Math.max(4, Math.min(6, heightInArena * 0.08));
+    const boundary = radius + 7;
+    const x = player.x * widthInArena;
+    const y = player.y * heightInArena;
+    let directionX = Number(movementKeys.has("arrowright") || movementKeys.has("d"))
+      - Number(movementKeys.has("arrowleft") || movementKeys.has("a"));
+    let directionY = Number(movementKeys.has("arrowdown") || movementKeys.has("s"))
+      - Number(movementKeys.has("arrowup") || movementKeys.has("w"));
+
+    if (movementTarget) {
+      directionX = movementTarget.x * widthInArena - x;
+      directionY = movementTarget.y * heightInArena - y;
+      if (Math.hypot(directionX, directionY) <= radius + 2) {
+        movementTarget = null;
+        directionX = 0;
+        directionY = 0;
+      }
+    }
+
+    const directionLength = Math.hypot(directionX, directionY);
+    if (directionLength > 0) {
+      directionX /= directionLength;
+      directionY /= directionLength;
+    }
+
+    const response = Math.min(1, (delta / 1000) * 12);
+    const speed = Math.min(190, widthInArena * 0.58);
+    player.vx += (directionX * speed - player.vx) * response;
+    player.vy += (directionY * speed - player.vy) * response;
+
+    const seconds = Math.min(delta / 1000, 0.04);
+    const nextX = Math.max(boundary, Math.min(widthInArena - boundary, x + player.vx * seconds));
+    if (nextX !== x && !playerCollidesWithVault(nextX, y, widthInArena, heightInArena, radius)) {
+      player.x = nextX / widthInArena;
+    } else if (nextX !== x) {
+      player.vx = 0;
+      movementTarget = null;
+    }
+
+    const updatedX = player.x * widthInArena;
+    const nextY = Math.max(boundary, Math.min(heightInArena - boundary, y + player.vy * seconds));
+    if (nextY !== y && !playerCollidesWithVault(updatedX, nextY, widthInArena, heightInArena, radius)) {
+      player.y = nextY / heightInArena;
+    } else if (nextY !== y) {
+      player.vy = 0;
+      movementTarget = null;
+    }
+  }
+
+  function drawPlayerArena(delta) {
+    const activeArena = playerArenaCanvases.find(({ width: arenaWidth, height: arenaHeight }) => (
+      arenaWidth > 0 && arenaHeight > 0
+    ));
+    if (!activeArena) {
+      return;
+    }
+
+    const { context: arenaContext, width: arenaWidth, height: arenaHeight } = activeArena;
+    updatePlayer(arenaWidth, arenaHeight, delta);
+
+    arenaContext.clearRect(0, 0, arenaWidth, arenaHeight);
+    arenaContext.fillStyle = "rgba(5, 13, 20, 0.88)";
+    arenaContext.fillRect(0, 0, arenaWidth, arenaHeight);
+    arenaContext.strokeStyle = "rgba(151, 183, 191, 0.1)";
+    arenaContext.lineWidth = 1;
+    arenaContext.beginPath();
+    for (let x = 20; x < arenaWidth; x += 24) {
+      arenaContext.moveTo(x, 0);
+      arenaContext.lineTo(x, arenaHeight);
+    }
+    arenaContext.stroke();
+
+    arenaContext.strokeStyle = "rgba(120, 243, 205, 0.25)";
+    arenaContext.strokeRect(1, 1, arenaWidth - 2, arenaHeight - 2);
+
+    const centerX = arenaWidth / 2;
+    const centerY = arenaHeight / 2;
+    const vaultRadius = Math.min(arenaHeight * 0.29, arenaWidth * 0.08);
+    arenaContext.fillStyle = "rgba(49, 73, 79, 0.94)";
+    arenaContext.strokeStyle = "rgba(120, 243, 205, 0.76)";
+    arenaContext.lineWidth = 2;
+    arenaContext.beginPath();
+    arenaContext.arc(centerX, centerY, vaultRadius, 0, Math.PI * 2);
+    arenaContext.fill();
+    arenaContext.stroke();
+    arenaContext.strokeStyle = "rgba(120, 243, 205, 0.45)";
+    arenaContext.beginPath();
+    arenaContext.arc(centerX, centerY, Math.max(3, vaultRadius * 0.38), 0, Math.PI * 2);
+    arenaContext.stroke();
+
+    if (movementTarget) {
+      arenaContext.strokeStyle = "rgba(120, 243, 205, 0.42)";
+      arenaContext.beginPath();
+      arenaContext.arc(movementTarget.x * arenaWidth, movementTarget.y * arenaHeight, 5, 0, Math.PI * 2);
+      arenaContext.stroke();
+    }
+
+    const playerX = player.x * arenaWidth;
+    const playerY = player.y * arenaHeight;
+    const heading = Math.atan2(player.vy, player.vx);
+    arenaContext.save();
+    arenaContext.translate(playerX, playerY);
+    arenaContext.rotate(heading);
+    arenaContext.shadowColor = accent;
+    arenaContext.shadowBlur = reducedMotion.matches ? 0 : 8;
+    arenaContext.fillStyle = "#102923";
+    arenaContext.strokeStyle = accent;
+    arenaContext.lineWidth = 1.5;
+    arenaContext.beginPath();
+    arenaContext.moveTo(7, 0);
+    arenaContext.lineTo(0, 5);
+    arenaContext.lineTo(-5, 0);
+    arenaContext.lineTo(0, -5);
+    arenaContext.closePath();
+    arenaContext.fill();
+    arenaContext.stroke();
+    arenaContext.restore();
+  }
+
   function drawFrame(time) {
     const delta = previousFrameTime === 0 ? 16 : Math.min(time - previousFrameTime, 40);
     previousFrameTime = time;
@@ -222,7 +402,12 @@
     drawVault(time);
     drawPlayer(time);
     context.restore();
-    if (!reducedMotion.matches && !document.hidden) {
+    drawPlayerArena(delta);
+    const playerMoving = movementKeys.size > 0
+      || movementTarget !== null
+      || Math.abs(player.vx) > 0.5
+      || Math.abs(player.vy) > 0.5;
+    if (!document.hidden && (!reducedMotion.matches || playerMoving)) {
       animationFrame = window.requestAnimationFrame(drawFrame);
     } else {
       animationFrame = 0;
@@ -376,6 +561,9 @@
     if (nextState !== gameState && !GAME_TRANSITIONS[gameState].includes(nextState)) {
       throw new Error(`Invalid game state transition: ${gameState} -> ${nextState}`);
     }
+    if (nextState !== gameState) {
+      clearPlayerInput();
+    }
     gameState = nextState;
     gameShell.dataset.gameState = gameState;
     welcomeScreen.hidden = gameState !== GAME_STATES.WELCOME;
@@ -392,6 +580,10 @@
       || gameState === GAME_STATES.LEVEL_TWO_COMPLETED
       || (gameState === GAME_STATES.GAME_OVER && gameOverLevel === 2);
     gameShell.dataset.environment = isLevelTwoState ? "level-two" : "level-one";
+    resizePlayerArenas();
+    if (reducedMotion.matches) {
+      drawPlayerArena(16);
+    }
   }
 
   function isPlayingState(state) {
@@ -762,6 +954,7 @@
 
     gameOverLevel = 2;
     currentLevelTwoPuzzle = 0;
+    resetPlayer();
     levelTwoEnergy = maxLevelTwoEnergy;
     powerOn = false;
     securityOn = false;
@@ -854,6 +1047,7 @@
     actionNotification.hidden = true;
     currentPuzzle = 0;
     currentLevelTwoPuzzle = 0;
+    resetPlayer();
     score = 0;
     levelTwoStartingScore = 0;
     levelTwoEnergy = maxLevelTwoEnergy;
@@ -1085,9 +1279,56 @@
     }
   });
 
+  const movementControlKeys = new Set([
+    "arrowup", "arrowdown", "arrowleft", "arrowright", "w", "a", "s", "d",
+  ]);
+  document.addEventListener("keydown", (event) => {
+    const key = event.key.toLowerCase();
+    if (!isPlayingState(gameState) || !movementControlKeys.has(key)) {
+      return;
+    }
+    if (event.target instanceof HTMLElement
+      && event.target.closest("input, textarea, select, button, [contenteditable='true']")) {
+      return;
+    }
+    movementKeys.add(key);
+    event.preventDefault();
+    startCanvasAnimation();
+  });
+  document.addEventListener("keyup", (event) => {
+    const key = event.key.toLowerCase();
+    if (movementKeys.delete(key)) {
+      event.preventDefault();
+    }
+  });
+  playerArenaCanvases.forEach(({ canvas: arenaCanvas }) => {
+    arenaCanvas.addEventListener("pointerdown", (event) => {
+      if (!isPlayingState(gameState)) {
+        return;
+      }
+      const rect = arenaCanvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) {
+        return;
+      }
+      const boundary = Math.max(4, Math.min(6, rect.height * 0.08)) + 7;
+      const targetX = (event.clientX - rect.left) / rect.width;
+      const targetY = (event.clientY - rect.top) / rect.height;
+      movementKeys.clear();
+      movementTarget = {
+        x: Math.max(boundary / rect.width, Math.min(1 - boundary / rect.width, targetX)),
+        y: Math.max(boundary / rect.height, Math.min(1 - boundary / rect.height, targetY)),
+      };
+      arenaCanvas.focus({ preventScroll: true });
+      event.preventDefault();
+      startCanvasAnimation();
+    });
+  });
+  window.addEventListener("blur", clearPlayerInput);
+
   window.addEventListener("resize", resizeCanvas);
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
+      clearPlayerInput();
       stopCanvasAnimation();
     } else {
       startCanvasAnimation();

@@ -89,6 +89,10 @@
             </div>
             <h3 id="puzzle-title">Intercepted message</h3>
             <p class="panel-description">The archive sent a message in a simple substitution cipher. Decrypt it to reveal the file key.</p>
+            <div class="player-arena">
+              <canvas class="player-arena-canvas" tabindex="0" aria-label="Player arena. Click or tap to move. Use arrow keys or W, A, S, D. The walls and vault block movement.">Use arrow keys or W, A, S, D to move. The walls and vault block movement.</canvas>
+              <span class="player-arena-hint">CLICK / TAP OR USE W A S D / ARROWS · VAULT IS SOLID</span>
+            </div>
             <div class="cipher-message">
               <span class="cipher-label"><span aria-hidden="true"></span> ENCRYPTED MESSAGE</span>
               <code id="encrypted-text">IFMMP</code>
@@ -256,6 +260,10 @@
             </div>
             <h3 id="level-two-puzzle-title">Encrypted signal</h3>
             <p class="panel-description">Move each letter backward by the displayed shift value to decrypt the message.</p>
+            <div class="player-arena">
+              <canvas class="player-arena-canvas" tabindex="0" aria-label="Player arena. Click or tap to move. Use arrow keys or W, A, S, D. The walls and vault block movement.">Use arrow keys or W, A, S, D to move. The walls and vault block movement.</canvas>
+              <span class="player-arena-hint">CLICK / TAP OR USE W A S D / ARROWS · VAULT IS SOLID</span>
+            </div>
             <div class="cipher-message">
               <span class="cipher-label"><span aria-hidden="true"></span> ENCRYPTED MESSAGE</span>
               <code id="level-two-cipher">DWWDFN DW GDZQ</code>
@@ -361,26 +369,30 @@
       <section class="instructions-screen" id="instructions-screen" aria-labelledby="instructions-title" hidden>
         <p class="eyebrow"><span aria-hidden="true"></span> FIELD NOTES <span class="eyebrow-divider">/</span> 0457</p>
         <h2 id="instructions-title">How to play<span>.</span></h2>
-        <p class="instructions-intro">Five rules. One encrypted vault.</p>
+        <p class="instructions-intro">Six rules. One encrypted vault.</p>
         <ol class="rules-list">
           <li>
             <span class="rule-number">01</span>
-            <span class="rule-copy"><strong>Solve the cipher</strong><span>Work through simple encryption puzzles.</span></span>
+            <span class="rule-copy"><strong>Move through the arena</strong><span>Click or tap the field, or focus it and use WASD or the arrow keys. The vault and arena walls block movement.</span></span>
           </li>
           <li>
             <span class="rule-number">02</span>
-            <span class="rule-copy"><strong>Decrypt to unlock</strong><span>Enter the correct decrypted answer to unlock files.</span></span>
+            <span class="rule-copy"><strong>Solve the cipher</strong><span>Work through simple encryption puzzles.</span></span>
           </li>
           <li>
             <span class="rule-number">03</span>
-            <span class="rule-copy"><strong>Reach the vault</strong><span>Complete every puzzle to access the vault.</span></span>
+            <span class="rule-copy"><strong>Decrypt to unlock</strong><span>Enter the correct decrypted answer to unlock files.</span></span>
           </li>
           <li>
             <span class="rule-number">04</span>
-            <span class="rule-copy"><strong>Watch the clock</strong><span>Complete each level before the timer runs out.</span></span>
+            <span class="rule-copy"><strong>Reach the vault</strong><span>Complete every puzzle to access the vault.</span></span>
           </li>
           <li>
             <span class="rule-number">05</span>
+            <span class="rule-copy"><strong>Watch the clock</strong><span>Complete each level before the timer runs out.</span></span>
+          </li>
+          <li>
+            <span class="rule-number">06</span>
             <span class="rule-copy"><strong>Use resources wisely</strong><span>In Level 2, avoid wasting your limited resources.</span></span>
           </li>
         </ol>
